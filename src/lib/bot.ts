@@ -83,10 +83,14 @@ export async function botPrivate<T>(
   retryAfter?: string;
 }> {
   const secret = process.env.BOT_API_SECRET;
-  if (!secret)
+  if (secret && secret.length < 24)
     return {
       status: 503,
-      body: { error: { message: "Bot API secret is not configured" } },
+      body: {
+        error: {
+          message: "Bot API secret must contain at least 24 characters",
+        },
+      },
     };
   try {
     const res = await fetch(
@@ -95,7 +99,7 @@ export async function botPrivate<T>(
         ...init,
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${secret}`,
+          ...(secret ? { Authorization: `Bearer ${secret}` } : {}),
           ...init.headers,
         },
         cache: "no-store",

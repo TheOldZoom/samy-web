@@ -10,20 +10,22 @@ Next.js website for the [Samy Discord bot](https://github.com/TheOldZoom/samy). 
 
 Development and production builds download Satoshi directly from Fontshare on first run and serve it locally. The font file stays outside version control under the [Fontshare license](https://www.fontshare.com/licenses/itf-ffl).
 
-| Variable                  | Purpose                                                                                      |
-| ------------------------- | -------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`    | Canonical site URL.                                                                          |
-| `BOT_API_URL`             | Private address of the running Samy bot API.                                                 |
-| `BOT_API_SECRET`          | Shared secret; must equal the bot's `WEBSITE_API_SECRET` and contain at least 24 characters. |
-| `DISCORD_CLIENT_ID`       | Samy's Discord application ID.                                                               |
-| `DISCORD_BOT_PERMISSIONS` | Invite permissions for Samy's current features.                                              |
-| `DISCORD_CLIENT_SECRET`   | Discord OAuth client secret, server side only.                                               |
-| `SESSION_SECRET`          | Random secret of at least 32 characters for encrypted login cookies.                         |
-| `NEXT_PUBLIC_SUPPORT_URL` | Optional approved support server invite.                                                     |
+| Variable                  | Purpose                                                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`    | Canonical site URL.                                                                                             |
+| `BOT_API_URL`             | Private address of the running Samy bot API.                                                                    |
+| `BOT_API_SECRET`          | Optional shared secret; when set, must equal the bot's `WEBSITE_API_SECRET` and contain at least 24 characters. |
+| `DISCORD_CLIENT_ID`       | Samy's Discord application ID.                                                                                  |
+| `DISCORD_BOT_PERMISSIONS` | Invite permissions for Samy's current features.                                                                 |
+| `DISCORD_CLIENT_SECRET`   | Discord OAuth client secret, server side only.                                                                  |
+| `SESSION_SECRET`          | Random secret of at least 32 characters for encrypted login cookies.                                            |
+| `NEXT_PUBLIC_SUPPORT_URL` | Optional approved support server invite.                                                                        |
 
 Register `http://localhost:3000/api/auth/callback` for local development and `https://samy.zoomhub.xyz/api/auth/callback` for production in the Discord application OAuth settings. The website uses the `identify` and `guilds` scopes. All dashboard writes pass through the website server and the bot rechecks permissions.
 
-The bot must be running with its website API enabled. Public pages show unavailable states when the bot API is down. The dashboard and publishing require OAuth credentials and the shared API secret.
+To enable API authentication, generate a random secret of at least 24 characters (for example, `openssl rand -hex 32`) and set the same value as `BOT_API_SECRET` on the website and `WEBSITE_API_SECRET` on the bot. If unset, private API requests are unauthenticated; keep the API bound to loopback or a trusted private network. Keep any configured secret server-side; never expose it through a `NEXT_PUBLIC_` variable.
+
+The bot must be running with its website API enabled. Public pages show unavailable states when the bot API is down. The dashboard and publishing require OAuth credentials.
 
 ## Commands and checks
 
