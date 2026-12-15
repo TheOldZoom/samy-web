@@ -32,15 +32,10 @@ async function handler(
     path.length < 2 ||
     path.length > 3 ||
     (path.length === 3 &&
-      !["settings", "messages", "preview"].includes(resource))
+      !["settings", "messages", "preview", "lockdown"].includes(resource))
   )
     return dashboardError("Unknown dashboard route", 404);
-  const method =
-    resource === "settings"
-      ? "PUT"
-      : resource === "messages" || resource === "preview"
-        ? "POST"
-        : "GET";
+  const method = resource === "settings" ? "PUT" : resource ? "POST" : "GET";
   if (request.method !== method)
     return dashboardError("Method not allowed", 405);
 

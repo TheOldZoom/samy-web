@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { DashboardNotice } from "@/components/dashboard-shell";
 import { DiscordAvatar } from "@/components/discord-avatar";
+import { AccountTimezoneSettings } from "@/components/account-timezone-settings";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { readSession } from "@/lib/auth";
+import { botPrivate } from "@/lib/bot";
 
 export const metadata: Metadata = { title: "Account settings" };
 
@@ -31,6 +33,22 @@ export default async function AccountSettings() {
   }
 
   const { user } = auth.session;
+  const timezoneResult = await botPrivate<{
+    data: {
+      timezone: string | null;
+      timeZones: Array<{ id: string; label: string }>;
+    };
+  }>("users/settings", {
+    headers: { "X-Samy-User-Id": user.id },
+  });
+  const timezoneSettings =
+    timezoneResult.status === 200 && "data" in timezoneResult.body
+      ? timezoneResult.body.data
+      : null;
+  const timezoneError =
+    "error" in timezoneResult.body
+      ? timezoneResult.body.error.message
+      : undefined;
   return (
     <main
       id="workspace-content"
@@ -61,6 +79,10 @@ export default async function AccountSettings() {
           </Button>
         </CardContent>
       </Card>
+      <AccountTimezoneSettings
+        settings={timezoneSettings}
+        error={timezoneError}
+      />
     </main>
   );
 }

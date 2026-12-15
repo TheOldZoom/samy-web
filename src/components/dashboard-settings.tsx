@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "./ui/button";
 import { Switch } from "./ui/switch";
 import { Alert, AlertDescription } from "./ui/alert";
@@ -8,6 +10,13 @@ import { DashboardConfirm } from "./dashboard-confirm";
 import { DashboardSettingsForm } from "./dashboard-settings-form";
 import { SearchableSelect } from "./ui/searchable-select";
 import { SamyLogo } from "./samy-logo";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
 import { CircleAlert, Plus, X } from "lucide-react";
 import { resourceName, type GuildData, type Resource } from "@/lib/dashboard";
 
@@ -477,11 +486,15 @@ function Targets({
 }
 
 export function LockdownSettings({ data, busy, commit }: SettingsProps) {
+  const router = useRouter();
   const [changes, setChanges] = useState<{
     channel: Record<string, boolean>;
     category: Record<string, boolean>;
     role: Record<string, boolean>;
   }>({ channel: {}, category: {}, role: {} });
+  const [actionBusy, setActionBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [reason, setReason] = useState("");
   const current = {
     channel: data.config.lockdownChannels,
     category: data.config.lockdownCategories ?? [],
@@ -511,6 +524,51 @@ export function LockdownSettings({ data, busy, commit }: SettingsProps) {
         (changes.category[category.id] ??
           current.category.includes(category.id)),
     ) ?? [];
+  async function changeLockdown() {
+    const active = !data.config.lockdownActive;
+    setActionBusy(true);
+    try {
+      const response = await fetch(
+        `/api/dashboard/guilds/${data.guild.id}/lockdown`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            active,
+            reason: reason.trim() || undefined,
+          }),
+        },
+      );
+      const result = (await response.json()) as {
+        data?: {
+          active: boolean;
+          changed: boolean;
+          caseNumber: number | null;
+        };
+        error?: { message?: string };
+      };
+      if (!response.ok || !result.data)
+        throw new Error(
+          result.error?.message ?? "The server lockdown could not be changed",
+        );
+
+      toast.success(
+        result.data.changed
+          ? `${result.data.active ? "Server locked" : "Lockdown lifted"}${result.data.caseNumber ? ` · Case #${result.data.caseNumber} recorded` : ""}`
+          : `Lockdown is already ${result.data.active ? "active" : "inactive"}`,
+      );
+      if (result.data.changed) setReason("");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "The server lockdown could not be changed",
+      );
+    } finally {
+      setActionBusy(false);
+      router.refresh();
+    }
+  }
   return (
     <DashboardSettingsForm
       className="grid min-w-0 gap-4"
@@ -523,6 +581,69 @@ export function LockdownSettings({ data, busy, commit }: SettingsProps) {
           setChanges({ channel: {}, category: {}, role: {} });
       }}
     >
+      <DashboardConfirm
+        open={confirming}
+        setOpen={setConfirming}
+        title={
+          data.config.lockdownActive
+            ? "Lift server lockdown?"
+            : "Lock down the server?"
+        }
+        detail={
+          data.config.lockdownActive
+            ? "Samy will restore the saved channel permissions for this lockdown and record a moderation case."
+            : "Samy will block sending in the configured channels for the selected roles and record a moderation case."
+        }
+        action={data.config.lockdownActive ? "Lift lockdown" : "Lock server"}
+        danger={!data.config.lockdownActive}
+        confirm={() => {
+          void changeLockdown();
+        }}
+      />
+      <section className="panel grid min-w-0 gap-4 px-3.5 py-4 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="grid gap-1">
+            <h2 className="text-lg">Server state</h2>
+            <p className="text-sm text-muted-foreground">
+              Lockdown is {data.config.lockdownActive ? "active" : "inactive"}.
+              {data.config.lockdownActive
+                ? " Lift it to restore saved permissions."
+                : " Locking applies to the configured channels and roles."}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant={data.config.lockdownActive ? "outline" : "destructive"}
+            disabled={busy || actionBusy || !data.isAdmin}
+            onClick={() => setConfirming(true)}
+          >
+            {actionBusy
+              ? "Changing lockdown…"
+              : data.config.lockdownActive
+                ? "Lift lockdown"
+                : "Lock server"}
+          </Button>
+        </div>
+        <FieldGroup className="gap-2">
+          <Field className="gap-2">
+            <FieldLabel htmlFor="lockdown-reason">Reason (optional)</FieldLabel>
+            <Textarea
+              id="lockdown-reason"
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              disabled={busy || actionBusy || !data.isAdmin}
+              maxLength={500}
+              rows={3}
+              placeholder="Explain why this lockdown is being changed"
+              aria-describedby="lockdown-reason-hint"
+            />
+            <FieldDescription id="lockdown-reason-hint">
+              When provided, added to the moderation case and channel notices.{" "}
+              {reason.length}/500
+            </FieldDescription>
+          </Field>
+        </FieldGroup>
+      </section>
       {!data.isAdmin && (
         <p className="my-2 flex items-center gap-2.5 rounded-md border border-border bg-card px-3 py-2.5 text-sm wrap-anywhere">
           Administrator permission is required to change lockdown targets.

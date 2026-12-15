@@ -94,6 +94,7 @@ export type GuildData = {
     lockdownChannels: string[];
     lockdownCategories: string[];
     lockdownRoles: string[];
+    lockdownActive: boolean;
   };
 };
 

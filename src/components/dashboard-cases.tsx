@@ -55,7 +55,33 @@ const actionNames: Record<string, string> = {
   rmute: "Reaction mute",
   iunmute: "Image unmute",
   runmute: "Reaction unmute",
+  "lockdown-on": "Server lockdown",
+  "lockdown-off": "Lift server lockdown",
 };
+
+function isServerCase(record: ModerationCase) {
+  return record.type === "lockdown-on" || record.type === "lockdown-off";
+}
+
+function CaseTarget({
+  record,
+  details = false,
+}: {
+  record: ModerationCase;
+  details?: boolean;
+}) {
+  if (!isServerCase(record))
+    return <Identity profile={record.user} details={details} />;
+
+  return (
+    <span className="flex items-center gap-2.5 font-medium">
+      <span className="grid size-7 shrink-0 place-items-center rounded-full border border-border bg-secondary text-muted-foreground">
+        <ShieldAlert className="size-3.5" aria-hidden />
+      </span>
+      Server
+    </span>
+  );
+}
 
 function durationLabel(ms: string) {
   const units = [
@@ -148,9 +174,9 @@ function CaseDetails({
         </DialogHeader>
         <dl className="grid grid-cols-2 gap-4 text-sm [&_dt]:mb-1.5 [&_dt]:text-xs [&_dt]:text-muted-foreground">
           <div className="col-span-2 min-w-0 sm:col-span-1">
-            <dt>User</dt>
+            <dt>{isServerCase(record) ? "Target" : "User"}</dt>
             <dd>
-              <Identity profile={record.user} details />
+              <CaseTarget record={record} details />
             </dd>
           </div>
           <div className="col-span-2 min-w-0 sm:col-span-1">
@@ -204,7 +230,7 @@ function CaseTable({ cases }: { cases: ModerationCase[] }) {
             <TableHead scope="col" className="w-24 pl-3 sm:w-36 sm:pl-4">
               Case
             </TableHead>
-            <TableHead scope="col">User</TableHead>
+            <TableHead scope="col"> Target</TableHead>
             <TableHead scope="col" className="hidden lg:table-cell">
               Moderator
             </TableHead>
@@ -235,7 +261,7 @@ function CaseTable({ cases }: { cases: ModerationCase[] }) {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Identity profile={record.user} />
+                  <CaseTarget record={record} />
                 </TableCell>
                 <TableCell className="hidden lg:table-cell">
                   <Identity profile={record.moderator} />
