@@ -30,7 +30,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = docsSource.getPage(
-    slug?.join("/") === "introduction" ? ["getting-started"] : slug,
+    !slug?.length || slug.join("/") === "introduction"
+      ? ["getting-started"]
+      : slug,
   );
   if (!page) notFound();
   return { title: page.data.title, description: page.data.description };
