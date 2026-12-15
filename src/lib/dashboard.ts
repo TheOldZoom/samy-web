@@ -70,6 +70,7 @@ export type GuildData = {
   >;
   roles: Array<Resource & { editable?: boolean }>;
   lockdownChannels?: Array<Resource & { canManage?: boolean }>;
+  categories?: Array<Resource & { canManage?: boolean }>;
   moderationBlocker?: string | null;
   config: {
     mentionLinksEnabled: boolean;
@@ -91,6 +92,7 @@ export type GuildData = {
       jailChannelId: string | null;
     };
     lockdownChannels: string[];
+    lockdownCategories: string[];
     lockdownRoles: string[];
   };
 };
@@ -102,7 +104,7 @@ export function sectionHref(guildId: string, section: Section = "overview") {
 export function resourceName(
   items: Resource[],
   id: string,
-  kind: "channel" | "role",
+  kind: "channel" | "category" | "role",
 ) {
   const item = items.find((entry) => entry.id === id);
   return item

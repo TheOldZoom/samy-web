@@ -88,7 +88,7 @@ function ResourceSelect({
   entries: Resource[];
   value: string;
   onChange: (value: string) => void;
-  kind: "channel" | "role";
+  kind: "channel" | "category" | "role";
   disabled: boolean;
   empty: string;
   label: string;
@@ -396,7 +396,7 @@ function Targets({
   change,
   disabled,
 }: {
-  kind: "channel" | "role";
+  kind: "channel" | "category" | "role";
   items: Resource[];
   ids: string[];
   change: (id: string, add: boolean) => void;
@@ -406,7 +406,13 @@ function Targets({
   const available = items.filter(({ id }) => !ids.includes(id));
   return (
     <section className="panel px-3.5 py-4 sm:px-5 grid min-w-0 gap-3 [&_label]:grid [&_label]:gap-1.5 [&_label]:text-sm [&_label]:font-medium [&_h2]:text-lg">
-      <h2>{kind === "channel" ? "Channels" : "Roles"}</h2>
+      <h2>
+        {kind === "channel"
+          ? "Channels"
+          : kind === "category"
+            ? "Categories"
+            : "Roles"}
+      </h2>
       {ids.length ? (
         <ul className="panel divide-y divide-border">
           {ids.map((id) => (
@@ -473,20 +479,23 @@ function Targets({
 export function LockdownSettings({ data, busy, commit }: SettingsProps) {
   const [changes, setChanges] = useState<{
     channel: Record<string, boolean>;
+    category: Record<string, boolean>;
     role: Record<string, boolean>;
-  }>({ channel: {}, role: {} });
+  }>({ channel: {}, category: {}, role: {} });
   const current = {
     channel: data.config.lockdownChannels,
+    category: data.config.lockdownCategories ?? [],
     role: data.config.lockdownRoles,
   };
-  const pendingChanges = (["channel", "role"] as const).flatMap((targetType) =>
-    Object.entries(changes[targetType])
-      .filter(([id, add]) => current[targetType].includes(id) !== add)
-      .map(([targetId, add]) => ({
-        targetId,
-        targetType,
-        action: add ? "add" : "remove",
-      })),
+  const pendingChanges = (["channel", "category", "role"] as const).flatMap(
+    (targetType) =>
+      Object.entries(changes[targetType])
+        .filter(([id, add]) => current[targetType].includes(id) !== add)
+        .map(([targetId, add]) => ({
+          targetId,
+          targetType,
+          action: add ? "add" : "remove",
+        })),
   );
   const dirty = pendingChanges.length > 0;
   const blockedChannels =
@@ -495,16 +504,23 @@ export function LockdownSettings({ data, busy, commit }: SettingsProps) {
         channel.canManage === false &&
         (changes.channel[channel.id] ?? current.channel.includes(channel.id)),
     ) ?? [];
+  const blockedCategories =
+    data.categories?.filter(
+      (category) =>
+        category.canManage === false &&
+        (changes.category[category.id] ??
+          current.category.includes(category.id)),
+    ) ?? [];
   return (
     <DashboardSettingsForm
       className="grid min-w-0 gap-4"
       dirty={dirty}
       busy={busy}
       valid={data.isAdmin}
-      onDiscard={() => setChanges({ channel: {}, role: {} })}
+      onDiscard={() => setChanges({ channel: {}, category: {}, role: {} })}
       onSave={async () => {
         if (await commit({ section: "lockdown", changes: pendingChanges }))
-          setChanges({ channel: {}, role: {} });
+          setChanges({ channel: {}, category: {}, role: {} });
       }}
     >
       {!data.isAdmin && (
@@ -519,15 +535,24 @@ export function LockdownSettings({ data, busy, commit }: SettingsProps) {
           lockdown.
         </p>
       )}
+      {blockedCategories.length > 0 && (
+        <p className="my-2 flex items-center gap-2.5 rounded-md border border-border bg-card px-3 py-2.5 text-sm wrap-anywhere text-warning">
+          Samy needs Manage Roles in{" "}
+          {blockedCategories.map(({ name }) => name).join(", ")} to apply
+          lockdown.
+        </p>
+      )}
       <div className="grid min-w-0 gap-3 lg:grid-cols-2">
-        {(["channel", "role"] as const).map((kind) => (
+        {(["channel", "category", "role"] as const).map((kind) => (
           <Targets
             key={kind}
             kind={kind}
             items={
               kind === "channel"
                 ? (data.lockdownChannels ?? data.channels)
-                : data.roles
+                : kind === "category"
+                  ? (data.categories ?? [])
+                  : data.roles
             }
             disabled={busy || !data.isAdmin}
             ids={[

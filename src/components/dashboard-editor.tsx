@@ -57,6 +57,7 @@ function Overview({ data }: { data: GuildData }) {
   const lockdownIssues = (
     [
       [config.lockdownChannels, data.lockdownChannels ?? channels, "channel"],
+      [config.lockdownCategories ?? [], data.categories ?? [], "category"],
       [config.lockdownRoles, roles, "role"],
     ] as const
   ).flatMap(([ids, entries, kind]) =>
@@ -73,11 +74,15 @@ function Overview({ data }: { data: GuildData }) {
       )
       .map(({ name }) => `Samy needs Manage Roles in #${name}`) ?? [];
   const lockdownMissingChannels =
-    !config.lockdownChannels.length && config.lockdownRoles.length > 0;
+    !config.lockdownChannels.length &&
+    !config.lockdownCategories?.length &&
+    config.lockdownRoles.length > 0;
   const access = data.isAdmin ? null : "Administrator required";
   const configuredModeration = modRefs.filter(([id]) => id).length;
   const lockdownCount =
-    config.lockdownChannels.length + config.lockdownRoles.length;
+    config.lockdownChannels.length +
+    (config.lockdownCategories?.length ?? 0) +
+    config.lockdownRoles.length;
 
   return (
     <>
