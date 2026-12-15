@@ -66,10 +66,58 @@ function SettingsCard({
   );
 }
 
+function SwitchFieldSkeleton() {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="grid flex-1 gap-2">
+        <Skeleton className="h-4 w-36 max-w-full" />
+        <Skeleton className="h-3 w-56 max-w-full" />
+      </div>
+      <Skeleton className="h-5 w-9 shrink-0 rounded-full" />
+    </div>
+  );
+}
+
 function SectionContent({ section }: { section: Section }) {
   switch (section) {
     case "general":
-      return <SettingsRows count={1} switchRows />;
+      return (
+        <div className="grid gap-6">
+          <div className="panel px-3 py-3 sm:px-4">
+            <SwitchFieldSkeleton />
+          </div>
+          <div className="grid gap-3">
+            <div className="grid gap-2">
+              <Skeleton className="h-6 w-28" />
+              <Skeleton className="h-4 w-72 max-w-full" />
+            </div>
+            <div className="panel divide-y divide-border">
+              {[0, 1, 2].map((row) => (
+                <div
+                  key={row}
+                  className="flex min-h-18 items-center justify-between gap-4 px-3 py-3 sm:px-4"
+                >
+                  <div className="grid flex-1 gap-2">
+                    <Skeleton className="h-4 w-36 max-w-full" />
+                    <Skeleton className="h-3 w-64 max-w-full" />
+                  </div>
+                  <Skeleton
+                    className={row === 0 ? "h-5 w-9 rounded-full" : "h-10 w-24"}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2">
+              <Skeleton className="h-10 w-20" />
+              <Skeleton className="h-10 w-28" />
+            </div>
+          </div>
+        </div>
+      );
+    case "logs":
+      return <LogsSkeleton />;
+    case "invites":
+      return <InvitesSkeleton />;
     case "showcase":
       return (
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,.8fr)]">
@@ -107,12 +155,9 @@ function SectionContent({ section }: { section: Section }) {
         </div>
       );
     case "lockdown":
-      return (
-        <div className="grid gap-3 lg:grid-cols-2">
-          <SettingsCard inputs={1} />
-          <SettingsCard inputs={1} />
-        </div>
-      );
+      return <LockdownSkeleton />;
+    case "verification":
+      return <VerificationSettingsSkeleton />;
     case "cases":
       return <CasesRows />;
     case "overview":
@@ -148,9 +193,205 @@ function SectionContent({ section }: { section: Section }) {
               <Skeleton className="h-8 w-full" />
             </div>
           </div>
+          <div className="mt-8 grid gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="grid gap-2">
+                <Skeleton className="h-6 w-36" />
+                <Skeleton className="h-4 w-64 max-w-full" />
+              </div>
+              <div className="flex gap-1">
+                <Skeleton className="h-8 w-16" />
+                <Skeleton className="h-8 w-16" />
+                <Skeleton className="h-8 w-16" />
+              </div>
+            </div>
+            <div className="grid gap-4 xl:grid-cols-2">
+              {[0, 1, 2, 3].map((chart) => (
+                <div
+                  key={chart}
+                  className="panel grid gap-4 px-3.5 py-4 sm:px-5"
+                >
+                  <div className="grid gap-2">
+                    <Skeleton className="h-5 w-36" />
+                    <Skeleton className="h-3 w-56 max-w-full" />
+                  </div>
+                  <Skeleton className="h-56 w-full rounded-md" />
+                </div>
+              ))}
+            </div>
+          </div>
         </>
       );
   }
+}
+
+function LogsSkeleton() {
+  return (
+    <div className="grid gap-4">
+      <div className="panel grid gap-4 p-4">
+        <div className="grid gap-1.5">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-11 w-full" />
+        </div>
+        <SwitchFieldSkeleton />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((category) => (
+          <div
+            key={category}
+            className="grid gap-2 border-t border-border pt-3"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-5 w-9 rounded-full" />
+            </div>
+            <div className="grid gap-1.5">
+              <Skeleton className="h-3.5 w-28" />
+              <Skeleton className="h-11 w-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="panel grid gap-5 p-4">
+        {[0, 1].map((group) => (
+          <div key={group} className="grid gap-2">
+            <Skeleton className="h-4 w-32" />
+            <div className="flex flex-wrap items-center gap-2">
+              <Skeleton className="h-7 w-24 rounded-full" />
+              <Skeleton className="h-7 w-28 rounded-full" />
+              <Skeleton className="h-8 w-32" />
+            </div>
+            <Skeleton className="h-3 w-56 max-w-full" />
+          </div>
+        ))}
+      </div>
+      <div className="flex justify-end gap-2">
+        <Skeleton className="h-10 w-20" />
+        <Skeleton className="h-10 w-28" />
+      </div>
+    </div>
+  );
+}
+
+function LockdownSkeleton() {
+  return (
+    <div className="grid gap-4">
+      <section className="panel grid gap-4 px-3.5 py-4 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="grid gap-2">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-4 w-72 max-w-full" />
+          </div>
+          <Skeleton className="h-10 w-32" />
+        </div>
+        <div className="grid gap-1.5">
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-3 w-full max-w-md" />
+        </div>
+      </section>
+      <div className="grid min-w-0 items-start gap-3 lg:grid-cols-2">
+        {[0, 1, 2].map((target) => (
+          <div
+            key={target}
+            className="panel grid min-w-0 gap-3 px-3.5 py-4 sm:px-5"
+          >
+            <Skeleton className="h-5 w-28" />
+            <div className="flex flex-wrap items-center gap-2">
+              <Skeleton className="h-7 w-24 rounded-full" />
+              <Skeleton className="h-7 w-32 rounded-full" />
+              <Skeleton className="h-8 w-28" />
+            </div>
+            <Skeleton className="h-3 w-40" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function InvitesSkeleton() {
+  return (
+    <div className="grid gap-4">
+      {[0, 1].map((card) => (
+        <div key={card} className="panel grid gap-3 px-3.5 py-4 sm:px-5">
+          <Skeleton className="h-5 w-36" />
+          {[0, 1, 2, 3].map((row) => (
+            <div
+              key={row}
+              className="flex items-center justify-between gap-4 border-t border-border pt-3"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Skeleton className="size-7 shrink-0 rounded-full" />
+                <Skeleton className="h-4 w-28 max-w-full" />
+              </div>
+              <Skeleton className="h-3 w-32 max-w-[40%]" />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function VerificationSettingsSkeleton() {
+  return (
+    <div className="grid gap-4">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="panel grid gap-4 px-3.5 py-4 sm:px-5">
+          <SwitchFieldSkeleton />
+          <div className="grid gap-1.5">
+            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className="h-11 w-full" />
+          </div>
+          <Skeleton className="h-10 w-44" />
+          <div className="grid gap-1.5">
+            <Skeleton className="h-3.5 w-48" />
+            <Skeleton className="h-11 w-full" />
+          </div>
+          <Skeleton className="h-4 w-full max-w-prose" />
+        </div>
+        <div className="panel grid gap-4 px-3.5 py-4 sm:px-5">
+          {[0, 1].map((risk) => (
+            <div key={risk} className="grid gap-3">
+              <SwitchFieldSkeleton />
+              <div className="grid gap-1.5">
+                <Skeleton className="h-3.5 w-40" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+              {risk === 1 && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {[0, 1].map((field) => (
+                    <Skeleton key={field} className="h-10 w-full" />
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+          <Skeleton className="h-3 w-full max-w-prose" />
+        </div>
+      </div>
+      <div className="grid gap-3">
+        <div className="grid gap-2">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-4 w-full max-w-xl" />
+        </div>
+        {[0, 1, 2].map((flag) => (
+          <div
+            key={flag}
+            className="panel flex flex-wrap items-center justify-between gap-3 px-3.5 py-4 sm:px-5"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Skeleton className="size-8 shrink-0 rounded-full" />
+              <div className="grid gap-2">
+                <Skeleton className="h-4 w-40 max-w-full" />
+                <Skeleton className="h-3 w-56 max-w-full" />
+              </div>
+            </div>
+            <Skeleton className="h-9 w-24" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function CasesRows() {
@@ -298,6 +539,61 @@ export function DashboardPickerLoading() {
               <Skeleton className="h-8 w-20" />
             </div>
           ))}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export function DashboardLogsLoading() {
+  return (
+    <div aria-busy="true">
+      <p className="sr-only" role="status">
+        Loading server log settings
+      </p>
+      <LogsSkeleton />
+    </div>
+  );
+}
+
+export function DashboardInvitesLoading() {
+  return (
+    <div aria-busy="true">
+      <p className="sr-only" role="status">
+        Loading invite activity
+      </p>
+      <InvitesSkeleton />
+    </div>
+  );
+}
+
+export function AccountSettingsLoading() {
+  return (
+    <main
+      id="workspace-content"
+      aria-busy="true"
+      data-page-skeleton="account-settings"
+      className="site-container pb-16 pt-12 outline-none sm:pt-16"
+    >
+      <p className="sr-only" role="status">
+        Loading account settings
+      </p>
+      <div aria-hidden>
+        <Skeleton className="mb-6 h-10 w-52" />
+        <div className="panel grid max-w-lg gap-4 p-6">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-4 w-48" />
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-11 rounded-full" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+          <Skeleton className="h-10 w-32" />
+        </div>
+        <div className="panel mt-4 grid max-w-lg gap-4 p-6">
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="h-4 w-48" />
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-10 w-32" />
         </div>
       </div>
     </main>

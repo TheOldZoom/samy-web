@@ -23,6 +23,11 @@ import {
 import { DashboardMessages } from "./dashboard-messages";
 import { DashboardShowcase } from "./dashboard-showcase";
 import { DashboardVerification } from "./dashboard-verification";
+import {
+  DashboardLogs,
+  DashboardInvites,
+  DashboardAnalytics,
+} from "./dashboard-logs-analytics";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
@@ -398,7 +403,20 @@ export function DashboardEditor({
     setCommitted(result.data);
   };
   const content: Record<EditorSection, ReactNode> = {
-    overview: <Overview data={data} />,
+    overview: (
+      <>
+        <Overview data={data} />
+        <DashboardAnalytics guildId={data.guild.id} />
+      </>
+    ),
+    logs: (
+      <DashboardLogs
+        guildId={data.guild.id}
+        channels={data.channels}
+        roles={data.roles}
+      />
+    ),
+    invites: <DashboardInvites guildId={data.guild.id} />,
     general: <GeneralSettings data={data} busy={busy} commit={commit} />,
     showcase: (
       <DashboardShowcase

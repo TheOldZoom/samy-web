@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "./ui/button";
@@ -8,7 +8,12 @@ import { Switch } from "./ui/switch";
 import { Alert, AlertDescription } from "./ui/alert";
 import { DashboardConfirm } from "./dashboard-confirm";
 import { DashboardSettingsForm } from "./dashboard-settings-form";
+import {
+  DashboardAnalyticsSettings,
+  type AnalyticsSettings,
+} from "./dashboard-logs-analytics";
 import { SearchableSelect } from "./ui/searchable-select";
+import { TagPicker } from "./ui/tag-picker";
 import {
   Field,
   FieldDescription,
@@ -16,7 +21,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-import { CircleAlert, Plus, X } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { resourceName, type GuildData, type Resource } from "@/lib/dashboard";
 import { waitForModerationJob } from "@/lib/moderation-jobs";
 
@@ -36,6 +41,15 @@ export function GeneralSettings({ data, busy, commit }: SettingsProps) {
   const [draft, setDraft] = useState<
     Partial<Record<keyof typeof generalSettings, boolean>>
   >({});
+  const [analyticsSettings, setAnalyticsSettings] = useState<{
+    guildId: string;
+    saved?: AnalyticsSettings;
+    draft?: AnalyticsSettings;
+    error?: string;
+  } | null>(null);
+  const [analyticsReload, setAnalyticsReload] = useState(0);
+  const [analyticsSaving, setAnalyticsSaving] = useState(false);
+  const guildId = data.guild.id;
   const keys = Object.keys(generalSettings) as Array<
     keyof typeof generalSettings
   >;
@@ -46,16 +60,126 @@ export function GeneralSettings({ data, busy, commit }: SettingsProps) {
       )
       .map((key) => [key, draft[key]]),
   );
-  const dirty = Object.keys(changes).length > 0;
+  const generalDirty = Object.keys(changes).length > 0;
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/dashboard/guilds/${guildId}/analytics`, {
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok || !isAnalyticsSettings(result.data))
+          throw new Error(
+            result.error?.message ?? "Could not load analytics settings",
+          );
+        if (active)
+          setAnalyticsSettings({
+            guildId,
+            saved: result.data,
+            draft: result.data,
+          });
+      })
+      .catch((reason: unknown) => {
+        if (active)
+          setAnalyticsSettings({
+            guildId,
+            error:
+              reason instanceof Error
+                ? reason.message
+                : "Could not load analytics settings",
+          });
+      });
+    return () => {
+      active = false;
+    };
+  }, [guildId, analyticsReload]);
+
+  const analytics =
+    analyticsSettings?.guildId === guildId ? analyticsSettings : null;
+  const analyticsDirty =
+    analytics?.saved !== undefined &&
+    analytics.draft !== undefined &&
+    JSON.stringify(analytics.saved) !== JSON.stringify(analytics.draft);
+  const analyticsValid =
+    analytics?.draft !== undefined &&
+    Number.isInteger(analytics.draft.retentionDays) &&
+    analytics.draft.retentionDays >= 1 &&
+    analytics.draft.retentionDays <= 1095 &&
+    Number.isInteger(analytics.draft.fakeJoinWindowMinutes) &&
+    analytics.draft.fakeJoinWindowMinutes >= 1 &&
+    analytics.draft.fakeJoinWindowMinutes <= 1440;
+  const dirty = generalDirty || analyticsDirty;
+  const valid = !analyticsDirty || analyticsValid;
+
+  async function saveSettings() {
+    if (busy || analyticsSaving || !valid) return;
+
+    if (analyticsDirty && analytics?.draft) {
+      setAnalyticsSaving(true);
+      setAnalyticsSettings((current) =>
+        current?.guildId === guildId
+          ? { ...current, error: undefined }
+          : current,
+      );
+      try {
+        const response = await fetch(
+          `/api/dashboard/guilds/${guildId}/analytics`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(analytics.draft),
+          },
+        );
+        const result = await response.json();
+        if (!response.ok || !isAnalyticsSettings(result.data))
+          throw new Error(
+            result.error?.message ?? "Could not save analytics settings",
+          );
+        setAnalyticsSettings({
+          guildId,
+          saved: result.data,
+          draft: result.data,
+        });
+        toast.success("Analytics settings saved");
+      } catch (reason) {
+        const message =
+          reason instanceof Error
+            ? reason.message
+            : "Could not save analytics settings";
+        setAnalyticsSettings((current) =>
+          current?.guildId === guildId
+            ? { ...current, error: message }
+            : current,
+        );
+        toast.error(message);
+        return;
+      } finally {
+        setAnalyticsSaving(false);
+      }
+    }
+
+    if (generalDirty && (await commit({ section: "general", changes })))
+      setDraft({});
+  }
+
+  function discardSettings() {
+    setDraft({});
+    setAnalyticsSettings((current) =>
+      current?.guildId === guildId && current.saved
+        ? { ...current, draft: current.saved, error: undefined }
+        : current,
+    );
+  }
+
   return (
     <DashboardSettingsForm
-      className="grid min-w-0 gap-4"
+      className="grid min-w-0 gap-6"
       dirty={dirty}
-      busy={busy}
-      onDiscard={() => setDraft({})}
-      onSave={async () => {
-        if (await commit({ section: "general", changes })) setDraft({});
-      }}
+      busy={busy || analyticsSaving}
+      valid={valid}
+      onDiscard={discardSettings}
+      onSave={saveSettings}
     >
       <div className="panel divide-y divide-border">
         {keys.map((key) => (
@@ -72,7 +196,7 @@ export function GeneralSettings({ data, busy, commit }: SettingsProps) {
             <Switch
               className="shrink-0"
               checked={draft[key] ?? data.config[key]}
-              disabled={busy}
+              disabled={busy || analyticsSaving}
               onCheckedChange={(checked) =>
                 setDraft((current) => ({ ...current, [key]: checked }))
               }
@@ -81,7 +205,33 @@ export function GeneralSettings({ data, busy, commit }: SettingsProps) {
           </label>
         ))}
       </div>
+      <DashboardAnalyticsSettings
+        draft={analytics?.draft ?? null}
+        loading={analytics === null}
+        error={analytics?.error ?? ""}
+        disabled={busy || analyticsSaving}
+        onChange={(next) =>
+          setAnalyticsSettings((current) =>
+            current?.guildId === guildId
+              ? { ...current, draft: next, error: undefined }
+              : current,
+          )
+        }
+        onRetry={() => setAnalyticsReload((current) => current + 1)}
+      />
     </DashboardSettingsForm>
+  );
+}
+
+function isAnalyticsSettings(value: unknown): value is AnalyticsSettings {
+  if (!value || typeof value !== "object") return false;
+  return (
+    "enabled" in value &&
+    typeof value.enabled === "boolean" &&
+    "retentionDays" in value &&
+    typeof value.retentionDays === "number" &&
+    "fakeJoinWindowMinutes" in value &&
+    typeof value.fakeJoinWindowMinutes === "number"
   );
 }
 
@@ -411,82 +561,53 @@ function Targets({
   change: (id: string, add: boolean) => void;
   disabled: boolean;
 }) {
-  const [selected, setSelected] = useState("");
-  const available = items.filter(({ id }) => !ids.includes(id));
   const title =
     kind === "channel"
       ? "Channels"
       : kind === "category"
         ? "Categories"
         : "Roles";
+  const noun = kind === "category" ? "categories" : `${kind}s`;
+  const options = [
+    ...items.map((item) => ({
+      value: item.id,
+      label: resourceName(items, item.id, kind),
+    })),
+    ...ids
+      .filter((id) => !items.some((item) => item.id === id))
+      .map((id) => ({ value: id, label: resourceName(items, id, kind) })),
+  ];
+
   return (
-    <section className="panel grid min-w-0 content-start gap-3 px-3.5 py-4 sm:px-5 [&_label]:grid [&_label]:gap-1.5 [&_label]:text-sm [&_label]:font-medium [&_h2]:text-lg">
-      <h2>
-        {title}{" "}
-        <span className="text-sm font-normal text-muted-foreground">
-          ({ids.length})
-        </span>
-      </h2>
-      {ids.length ? (
-        <ul className="panel divide-y divide-border">
-          {ids.map((id) => (
-            <li
-              className="flex min-w-0 items-center justify-between gap-2.5 px-3 py-2 sm:gap-3 sm:px-4"
-              key={id}
-            >
-              <span
-                className={
-                  items.some((item) => item.id === id)
-                    ? "min-w-0 wrap-anywhere"
-                    : "min-w-0 wrap-anywhere text-warning"
-                }
-              >
-                {resourceName(items, id, kind)}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                type="button"
-                aria-label={`Remove ${resourceName(items, id, kind)}`}
-                disabled={disabled}
-                onClick={() => change(id, false)}
-              >
-                <X size={17} />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          No {kind === "category" ? "categories" : `${kind}s`} configured yet.
-        </p>
-      )}
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-        <div className="grid min-w-0 gap-1.5">
-          <span className="font-semibold">Choose a {kind}</span>
-          <ResourceSelect
-            label={`Choose a ${kind}`}
-            entries={available}
-            value={selected}
-            onChange={setSelected}
-            kind={kind}
-            disabled={disabled || !available.length}
-            empty={`Select a ${kind}`}
-          />
-        </div>
-        <Button
-          variant="outline"
-          type="button"
-          disabled={disabled || !selected}
-          onClick={() => {
-            change(selected, true);
-            setSelected("");
-          }}
-        >
-          <Plus size={16} aria-hidden /> Add {kind}
-        </Button>
-      </div>
-    </section>
+    <div className="panel min-w-0 px-3.5 py-4 sm:px-5">
+      <TagPicker
+        label={`${title} (${ids.length})`}
+        values={ids}
+        options={options}
+        onChange={(nextIds) => {
+          const next = new Set(nextIds);
+          const current = new Set(ids);
+          for (const id of ids) {
+            if (!next.has(id)) change(id, false);
+          }
+          for (const id of nextIds) {
+            if (!current.has(id)) change(id, true);
+          }
+        }}
+        disabled={disabled}
+        addLabel={`Add ${kind}`}
+        placeholder={`Search ${noun}`}
+        popoverLabel={`Choose ${noun}`}
+        commandLabel={title}
+        optionGroupLabel={title}
+        emptyMessage={`No ${noun} available.`}
+        description={
+          ids.length
+            ? `${ids.length} ${noun} configured.`
+            : `No ${noun} configured yet.`
+        }
+      />
+    </div>
   );
 }
 
@@ -728,10 +849,10 @@ export function LockdownSettings({
               ...new Set([...current[kind], ...Object.keys(changes[kind])]),
             ].filter((id) => changes[kind][id] ?? current[kind].includes(id))}
             change={(id, add) =>
-              setChanges({
-                ...changes,
-                [kind]: { ...changes[kind], [id]: add },
-              })
+              setChanges((currentChanges) => ({
+                ...currentChanges,
+                [kind]: { ...currentChanges[kind], [id]: add },
+              }))
             }
           />
         ))}

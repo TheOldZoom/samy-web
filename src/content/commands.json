@@ -93,6 +93,14 @@
     "cooldown": null
   },
   {
+    "name": "bump",
+    "description": "Move your server up in the public showcase.",
+    "category": "server",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
     "name": "calc",
     "description": "Calculate a mathematical expression",
     "category": "utility",
@@ -239,6 +247,14 @@
         "required": false
       }
     ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "invites",
+    "description": "View invite statistics.",
+    "category": "utility",
+    "options": [],
     "permissions": null,
     "cooldown": null
   },
@@ -622,6 +638,14 @@
         "required": false
       }
     ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "verify",
+    "description": "Verify your membership through Samy's website.",
+    "category": "utility",
+    "options": [],
     "permissions": null,
     "cooldown": null
   },

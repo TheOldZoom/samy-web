@@ -43,11 +43,18 @@ async function handler(
         "warnings",
         "notes",
         "verification-flags",
+        "logs",
+        "log-activity",
+        "invites",
+        "analytics",
+        "analytics-summary",
       ].includes(resource))
   )
     return dashboardError("Unknown dashboard route", 404);
   const method =
-    resource === "verification-flags"
+    resource === "verification-flags" ||
+    (resource === "logs" && request.method === "POST") ||
+    (resource && ["logs", "analytics"].includes(resource))
       ? request.method
       : resource === "settings"
         ? "PUT"
@@ -58,6 +65,14 @@ async function handler(
           ? "POST"
           : "GET";
   if (resource === "verification-flags" && method !== "GET" && method !== "PUT")
+    return dashboardError("Method not allowed", 405);
+  if (
+    resource &&
+    ["logs", "analytics"].includes(resource) &&
+    method !== "GET" &&
+    method !== "PATCH" &&
+    !(resource === "logs" && method === "POST")
+  )
     return dashboardError("Method not allowed", 405);
   if (request.method !== method)
     return dashboardError("Method not allowed", 405);
@@ -87,3 +102,4 @@ async function handler(
 export const GET = handler;
 export const POST = handler;
 export const PUT = handler;
+export const PATCH = handler;

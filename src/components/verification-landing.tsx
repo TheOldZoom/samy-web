@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { VerificationForm } from "./verification-form";
+import { Alert, AlertDescription } from "./ui/alert";
+import { Skeleton } from "./ui/skeleton";
 
 type LinkState =
   | { status: "loading" }
@@ -61,22 +63,27 @@ export function VerificationLanding({ siteKey }: { siteKey: string }) {
   }, []);
 
   if (link.status === "loading")
-    return <p className="text-sm text-muted-foreground">Checking your link…</p>;
+    return (
+      <div aria-busy="true" className="grid gap-3" role="status">
+        <span className="sr-only">Checking your verification link</span>
+        <Skeleton className="h-4 w-42 max-w-full" />
+        <Skeleton className="h-3 w-64 max-w-full" />
+      </div>
+    );
   if (link.status === "invalid")
     return (
-      <p role="alert" className="text-sm text-destructive">
-        {link.message}
-      </p>
+      <Alert variant="destructive">
+        <AlertDescription>{link.message}</AlertDescription>
+      </Alert>
     );
   return (
     <div className="grid gap-4">
-      <p className="text-sm text-muted-foreground">
-        Link expires{" "}
-        <time dateTime={link.expiresAt}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border py-3 text-sm">
+        <span className="text-muted-foreground">Verification link expires</span>
+        <time className="font-medium" dateTime={link.expiresAt}>
           {new Date(link.expiresAt).toLocaleString()}
         </time>
-        .
-      </p>
+      </div>
       <VerificationForm token={link.token} siteKey={siteKey} />
     </div>
   );

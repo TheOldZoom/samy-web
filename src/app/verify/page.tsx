@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CircleAlert, CircleCheck, ShieldCheck } from "lucide-react";
 import { VerificationLanding } from "@/components/verification-landing";
 
 export const metadata: Metadata = {
@@ -37,32 +38,76 @@ export default async function VerifyPage({
 }) {
   const { result } = await searchParams;
   const outcome = result ? outcomes[result] : undefined;
-  if (outcome)
-    return (
-      <main className="site-container grid min-h-[50dvh] place-items-center py-14">
-        <section className="panel grid w-full max-w-xl gap-3 p-6 sm:p-8">
-          <h1 className="text-3xl font-bold tracking-tight">{outcome.title}</h1>
-          <p className="text-muted-foreground">{outcome.detail}</p>
-        </section>
-      </main>
-    );
-
   return (
-    <main className="site-container grid min-h-[50dvh] place-items-center py-14">
-      <section className="panel grid w-full max-w-xl gap-4 p-6 sm:p-8">
-        <div className="grid gap-2">
-          <h1 className="text-3xl font-bold tracking-tight">
-            Verify your membership
-          </h1>
-          <p className="text-muted-foreground">
-            Complete the security check and sign in to Discord as the account
-            that requested this link. You will not be signed into a Samy
-            dashboard session.
-          </p>
-        </div>
-        <VerificationLanding
-          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
-        />
+    <main className="site-container grid min-h-[60dvh] place-items-center py-10 sm:py-16">
+      <section className="panel w-full max-w-2xl overflow-hidden">
+        <header className="flex items-center gap-3 border-b border-border px-4 py-4 sm:px-6">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-muted/40">
+            <ShieldCheck aria-hidden="true" className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">Samy verification</p>
+            <p className="text-sm text-muted-foreground">Server access</p>
+          </div>
+        </header>
+        {outcome ? (
+          <div className="flex items-start gap-3 p-5 sm:p-7">
+            <span
+              className={
+                result === "success"
+                  ? "mt-1 grid size-9 shrink-0 place-items-center rounded-full bg-success/10 text-success"
+                  : "mt-1 grid size-9 shrink-0 place-items-center rounded-full bg-destructive/10 text-destructive"
+              }
+            >
+              {result === "success" ? (
+                <CircleCheck aria-hidden="true" className="size-5" />
+              ) : (
+                <CircleAlert aria-hidden="true" className="size-5" />
+              )}
+            </span>
+            <div className="grid gap-1">
+              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                {outcome.title}
+              </h1>
+              <p className="text-sm leading-6 text-muted-foreground sm:text-base">
+                {outcome.detail}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-5 p-4 sm:p-6">
+            <div className="grid gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                Verify your membership
+              </h1>
+              <p className="max-w-prose text-sm leading-6 text-muted-foreground sm:text-base">
+                Complete the security check, then sign in to Discord with the
+                account that requested this link. This will not sign you in to
+                the Samy dashboard.
+              </p>
+            </div>
+            <div
+              aria-label="Verification steps"
+              className="grid gap-2 rounded-lg border border-border bg-muted/20 p-3 text-sm sm:grid-cols-2 sm:gap-3"
+            >
+              <div className="flex items-center gap-2">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full border border-border bg-background text-xs font-medium">
+                  1
+                </span>
+                Complete the security check
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full border border-border bg-background text-xs font-medium">
+                  2
+                </span>
+                Confirm your Discord account
+              </div>
+            </div>
+            <VerificationLanding
+              siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+            />
+          </div>
+        )}
       </section>
     </main>
   );

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button";
+import { Alert, AlertDescription } from "./ui/alert";
+import { Skeleton } from "./ui/skeleton";
 
 type Turnstile = {
   render: (
@@ -36,6 +38,7 @@ export function VerificationForm({
   const [turnstileToken, setTurnstileToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [widgetLoading, setWidgetLoading] = useState(() => Boolean(siteKey));
 
   useEffect(() => {
     if (!siteKey || !widgetElement.current) return;
@@ -55,13 +58,17 @@ export function VerificationForm({
         callback: setTurnstileToken,
         "expired-callback": () => setTurnstileToken(""),
         "error-callback": () => {
+          setWidgetLoading(false);
           setTurnstileToken("");
           setError("Cloudflare security check failed. Please retry.");
         },
       });
+      setWidgetLoading(false);
     };
-    const onError = () =>
+    const onError = () => {
+      setWidgetLoading(false);
       setError("Could not load Cloudflare security check. Please retry.");
+    };
     if (window.turnstile) {
       render();
     } else {
@@ -120,12 +127,30 @@ export function VerificationForm({
   return (
     <div className="grid gap-4">
       {!siteKey ? (
-        <p role="alert" className="text-sm text-destructive">
-          Website verification is not configured. Contact a server moderator.
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>
+            Website verification is not configured. Contact a server moderator.
+          </AlertDescription>
+        </Alert>
       ) : (
         <>
-          <div ref={widgetElement} aria-label="Cloudflare security challenge" />
+          <div className="relative min-h-16 w-[300px] max-w-full">
+            <div
+              ref={widgetElement}
+              aria-label="Cloudflare security challenge"
+              className={
+                widgetLoading
+                  ? "invisible h-16 w-[300px] max-w-full"
+                  : "min-h-16 w-[300px] max-w-full"
+              }
+            />
+            {widgetLoading && (
+              <Skeleton
+                aria-hidden="true"
+                className="absolute inset-0 h-16 w-[300px] max-w-full"
+              />
+            )}
+          </div>
           <Button
             type="button"
             disabled={!turnstileToken || busy}
@@ -134,9 +159,9 @@ export function VerificationForm({
             {busy ? "Starting verification…" : "Continue with Discord"}
           </Button>
           {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
         </>
       )}

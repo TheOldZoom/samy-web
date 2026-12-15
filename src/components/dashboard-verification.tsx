@@ -8,6 +8,7 @@ import { Button } from "./ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "./ui/field";
 import { Switch } from "./ui/switch";
 import { SearchableSelect } from "./ui/searchable-select";
+import { Skeleton } from "./ui/skeleton";
 import { DashboardSettingsForm } from "./dashboard-settings-form";
 import type { Commit } from "./dashboard-settings";
 
@@ -426,7 +427,23 @@ export function DashboardVerification({
             {flagsError}
           </p>
         ) : loadingFlags ? (
-          <p className="text-sm text-muted-foreground">Loading review flags…</p>
+          <div aria-busy="true" className="grid gap-3">
+            {[0, 1, 2].map((flag) => (
+              <div
+                key={flag}
+                className="panel flex flex-wrap items-center justify-between gap-3 px-3.5 py-4 sm:px-5"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <Skeleton className="size-8 shrink-0 rounded-full" />
+                  <div className="grid gap-2">
+                    <Skeleton className="h-4 w-40 max-w-full" />
+                    <Skeleton className="h-3 w-56 max-w-full" />
+                  </div>
+                </div>
+                <Skeleton className="h-9 w-24" />
+              </div>
+            ))}
+          </div>
         ) : flags.length === 0 ? (
           <p className="panel px-4 py-5 text-sm text-muted-foreground">
             No members are currently flagged for review.

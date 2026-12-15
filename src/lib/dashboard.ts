@@ -7,6 +7,8 @@ import {
   Shield,
   ShieldCheck,
   Store,
+  ScrollText,
+  TicketCheck,
 } from "lucide-react";
 
 export const sections = {
@@ -14,6 +16,16 @@ export const sections = {
     label: "Overview",
     icon: LayoutGrid,
     detail: "See how Samy is set up in this server.",
+  },
+  logs: {
+    label: "Server logs",
+    icon: ScrollText,
+    detail: "Choose where Samy posts server activity.",
+  },
+  invites: {
+    label: "Invites",
+    icon: TicketCheck,
+    detail: "Review invite usage and leaderboard.",
   },
   general: {
     label: "General",
@@ -81,6 +93,8 @@ export type GuildData = {
   config: {
     mentionLinksEnabled: boolean;
     publicShowcaseEnabled: boolean;
+    analyticsEnabled: boolean;
+    analyticsRetentionDays: number;
     showcase?: {
       tags: string[];
       description?: string | null;
