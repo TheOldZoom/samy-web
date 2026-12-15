@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -11,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { DashboardSettingsForm } from "./dashboard-settings-form";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 
 type TimeZoneSettingsData = {
@@ -77,18 +77,29 @@ export function AccountTimezoneSettings({
   }
 
   return (
-    <Card className="mt-4 max-w-lg border-border shadow-[var(--panel-shadow)]">
-      <CardHeader>
-        <CardTitle>
-          <h2>Timezone</h2>
-        </CardTitle>
-        <CardDescription>
-          Save a timezone for Samy’s timezone commands.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid justify-items-start gap-3">
-        {settings ? (
-          <>
+    <DashboardSettingsForm
+      className="mt-4 max-w-lg"
+      dirty={settings !== null && selected !== saved}
+      busy={busy}
+      withSidebar={false}
+      onSave={save}
+      onDiscard={() => {
+        setSelected(saved);
+        setNotice("");
+        setFailure("");
+      }}
+    >
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Timezone</h2>
+          </CardTitle>
+          <CardDescription>
+            Save a timezone for Samy’s timezone commands.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid justify-items-start gap-3">
+          {settings ? (
             <SearchableSelect
               label="Timezone"
               options={options}
@@ -101,31 +112,24 @@ export function AccountTimezoneSettings({
               disabled={busy}
               placeholder="Choose a timezone"
             />
-            <Button
-              type="button"
-              onClick={() => void save()}
-              disabled={busy || selected === saved}
-            >
-              {busy ? "Saving..." : "Save timezone"}
-            </Button>
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Timezone settings are temporarily unavailable.
-          </p>
-        )}
-        {failure && (
-          <Alert variant="destructive">
-            <AlertCircle aria-hidden />
-            <AlertDescription>{failure}</AlertDescription>
-          </Alert>
-        )}
-        {notice && (
-          <p role="status" className="text-sm">
-            {notice}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Timezone settings are temporarily unavailable.
+            </p>
+          )}
+          {failure && (
+            <Alert variant="destructive">
+              <AlertCircle aria-hidden />
+              <AlertDescription>{failure}</AlertDescription>
+            </Alert>
+          )}
+          {notice && (
+            <p role="status" className="text-sm">
+              {notice}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </DashboardSettingsForm>
   );
 }

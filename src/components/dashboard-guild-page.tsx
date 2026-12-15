@@ -4,6 +4,7 @@ import { getDashboardGuild, readDashboardSession } from "@/lib/dashboard-guild";
 import { sectionHref, type EditorSection } from "@/lib/dashboard";
 import { showcaseTopics } from "@/lib/server-showcase";
 import { DashboardEditor } from "./dashboard-editor";
+import { DashboardOverview } from "./dashboard-overview";
 import { DashboardNotice } from "./dashboard-shell";
 import { DashboardSectionLoading } from "./dashboard-skeletons";
 
@@ -73,6 +74,9 @@ async function GuildSection({
       />
     );
   }
+
+  if (section === "overview")
+    return <DashboardOverview key={guildId} data={result.data} />;
 
   return (
     <DashboardEditor

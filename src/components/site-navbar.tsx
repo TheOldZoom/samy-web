@@ -42,15 +42,19 @@ export function SiteNavbar() {
         className={cn(
           "site-container",
           docs ? "max-w-[88rem] px-4 sm:px-5" : "pt-3 sm:pt-4 md:max-lg:px-4",
+          dashboard && "max-md:pt-(--mobile-navbar-inset)",
         )}
       >
         <motion.div
+          data-dashboard-navbar={dashboard ? "" : undefined}
           initial={!inline ? { y: -8, opacity: 0 } : false}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: reduced ? 0 : 0.28, ease: "easeOut" }}
           className={cn(
             "mx-auto flex min-h-12 items-center justify-between gap-2 motion-reduce:transform-none! motion-reduce:opacity-100!",
             docs && "h-[var(--header-offset)] max-h-15",
+            dashboard &&
+              "max-md:h-(--mobile-navbar-card-height) max-md:min-h-0",
             !docs &&
               "rounded-[16px] border border-border bg-card/90 px-2 py-1.5 shadow-[var(--panel-shadow)] backdrop-blur-xl sm:px-3",
             !inline && pathname !== "/commands" && "max-w-[51rem]",

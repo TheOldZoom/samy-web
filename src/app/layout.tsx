@@ -27,7 +27,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className="isolate flex min-h-dvh flex-col [--dashboard-mobile-navbar-height:calc(4rem+2px)] sm:[--dashboard-mobile-navbar-height:calc(4.25rem+2px)]">
+      <body className="isolate flex min-h-dvh flex-col">
         <AmbientBackground />
         <DashboardNavigationGuard>
           <SiteNavbar />

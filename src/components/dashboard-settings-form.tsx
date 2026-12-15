@@ -10,10 +10,12 @@ function SaveBar({
   busy,
   valid,
   onDiscard,
+  withSidebar,
 }: {
   busy: boolean;
   valid: boolean;
   onDiscard: () => void;
+  withSidebar: boolean;
 }) {
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -53,9 +55,18 @@ function SaveBar({
       ref={barRef}
       className="@container pointer-events-none fixed right-[var(--save-bar-right,0px)] bottom-[calc(var(--save-bar-bottom,0px)+max(0.75rem,env(safe-area-inset-bottom)))] left-[var(--save-bar-left,0px)] z-30"
     >
-      <div className="site-container grid px-3 @min-[24rem]:px-6 @min-[40rem]:px-10 @min-[48rem]:grid-cols-[var(--sidebar-width,14.5rem)_minmax(0,1fr)] @min-[48rem]:gap-6 @min-[64rem]:gap-8">
+      <div
+        className={cn(
+          "site-container grid px-3 @min-[24rem]:px-6 @min-[40rem]:px-10",
+          withSidebar &&
+            "@min-[48rem]:grid-cols-[var(--sidebar-width,14.5rem)_minmax(0,1fr)] @min-[48rem]:gap-6 @min-[64rem]:gap-8",
+        )}
+      >
         <Card
-          className="pointer-events-auto min-w-0 gap-0 border-input bg-popover p-0 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200 @min-[48rem]:col-start-2"
+          className={cn(
+            "pointer-events-auto min-w-0 gap-0 border-input bg-popover p-0 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200",
+            withSidebar ? "@min-[48rem]:col-start-2" : "max-w-lg",
+          )}
           role="group"
           aria-label="Pending dashboard changes"
         >
@@ -97,6 +108,7 @@ export function DashboardSettingsForm({
   valid = true,
   onSave,
   onDiscard,
+  withSidebar = true,
 }: {
   children: ReactNode;
   className?: string;
@@ -105,6 +117,7 @@ export function DashboardSettingsForm({
   valid?: boolean;
   onSave: () => void | Promise<void>;
   onDiscard: () => void;
+  withSidebar?: boolean;
 }) {
   useUnsavedChanges(dirty);
 
@@ -117,7 +130,14 @@ export function DashboardSettingsForm({
       }}
     >
       {children}
-      {dirty && <SaveBar busy={busy} valid={valid} onDiscard={onDiscard} />}
+      {dirty && (
+        <SaveBar
+          busy={busy}
+          valid={valid}
+          onDiscard={onDiscard}
+          withSidebar={withSidebar}
+        />
+      )}
     </form>
   );
 }

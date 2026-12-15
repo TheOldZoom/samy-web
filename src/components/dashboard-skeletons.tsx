@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { sections, type Section } from "@/lib/dashboard";
+import { Card, CardContent, CardHeader } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 
 function useLoadingSection(): Section {
@@ -162,67 +163,47 @@ function SectionContent({ section }: { section: Section }) {
       return <CasesRows />;
     case "overview":
       return (
-        <>
-          <div className="panel flex items-center gap-3 p-4">
-            <Skeleton className="size-10 shrink-0" />
-            <div className="grid flex-1 gap-2">
-              <Skeleton className="h-4 w-30 max-w-full" />
-              <Skeleton className="h-3 w-19" />
-            </div>
-            <Skeleton className="h-6 w-24 rounded-full" />
+        <div className="@container grid gap-8">
+          <div className="grid gap-3">
+            <Skeleton className="h-10 w-42 max-w-full" />
+            <Skeleton className="h-4 w-52 max-w-full" />
           </div>
-          <div className="my-4 grid grid-cols-3 gap-2 sm:gap-3">
-            {[0, 1, 2].map((metric) => (
-              <div
-                key={metric}
-                className="panel grid gap-1.5 px-3 py-3 sm:px-4"
-              >
-                <Skeleton className="h-6 w-10" />
-                <Skeleton className="h-3 w-24 max-w-full" />
-              </div>
-            ))}
+          <div className="grid gap-4">
+            <Skeleton className="h-6 w-32" />
+            <OverviewAnalyticsLoading />
           </div>
-          <div className="grid items-start gap-5 xl:grid-cols-[1fr_13rem]">
-            <div>
-              <Skeleton className="mb-3 h-5 w-29" />
-              <SettingsRows count={5} />
-            </div>
-            <div className="panel grid gap-3 p-4">
-              <Skeleton className="h-5 w-26" />
-              <Skeleton className="h-8 w-full" />
-              <Skeleton className="h-8 w-full" />
-            </div>
-          </div>
-          <div className="mt-8 grid gap-4">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div className="grid gap-2">
-                <Skeleton className="h-6 w-36" />
-                <Skeleton className="h-4 w-64 max-w-full" />
-              </div>
-              <div className="flex gap-1">
-                <Skeleton className="h-8 w-16" />
-                <Skeleton className="h-8 w-16" />
-                <Skeleton className="h-8 w-16" />
-              </div>
-            </div>
-            <div className="grid gap-4 xl:grid-cols-2">
-              {[0, 1, 2, 3].map((chart) => (
-                <div
-                  key={chart}
-                  className="panel grid gap-4 px-3.5 py-4 sm:px-5"
-                >
-                  <div className="grid gap-2">
-                    <Skeleton className="h-5 w-36" />
-                    <Skeleton className="h-3 w-56 max-w-full" />
-                  </div>
-                  <Skeleton className="h-56 w-full rounded-md" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </>
+        </div>
       );
   }
+}
+
+export function OverviewAnalyticsLoading() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading server activity"
+      className="grid gap-4"
+    >
+      <Card>
+        <CardContent className="grid grid-cols-2 gap-5 @min-[37rem]:grid-cols-4">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="grid gap-2">
+              <Skeleton className="h-3 w-22 max-w-full" />
+              <Skeleton className="h-7 w-16 max-w-full" />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-5 w-40" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-56 w-full" />
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
 
 function LogsSkeleton() {

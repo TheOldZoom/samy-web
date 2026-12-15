@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { ArrowLeft, PanelLeft, Server, X } from "lucide-react";
@@ -111,6 +111,10 @@ function ServerNavigation({
   section: Section;
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [docked, setDocked] = useState(false);
+  const settingsBar = useRef<HTMLDivElement>(null);
+  const dockMarker = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 768px)");
     function closeOnDesktop(event: MediaQueryListEvent) {
@@ -118,6 +122,46 @@ function ServerNavigation({
     }
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
+    const marker = dockMarker.current;
+    const bar = settingsBar.current;
+    if (!marker || !bar) return;
+
+    const mobile = window.matchMedia("(width < 48rem)");
+    const wideMobile = window.matchMedia("(width >= 40rem)");
+    let observer: IntersectionObserver | undefined;
+
+    const watchDocking = () => {
+      observer?.disconnect();
+      if (!mobile.matches) {
+        setDocked(false);
+        return;
+      }
+      const top = getComputedStyle(bar).top;
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          setDocked(
+            Boolean(
+              entry.rootBounds &&
+              entry.boundingClientRect.bottom <= entry.rootBounds.top,
+            ),
+          );
+        },
+        { rootMargin: `-${top} 0px 0px 0px` },
+      );
+      observer.observe(marker);
+    };
+
+    watchDocking();
+    mobile.addEventListener("change", watchDocking);
+    wideMobile.addEventListener("change", watchDocking);
+    return () => {
+      observer?.disconnect();
+      mobile.removeEventListener("change", watchDocking);
+      wideMobile.removeEventListener("change", watchDocking);
+    };
   }, []);
 
   const closeDrawer = () => setDrawerOpen(false);
@@ -146,14 +190,21 @@ function ServerNavigation({
           <SettingsNav guildId={guild.id} active={section} />
         </SidebarContent>
       </Sidebar>
-      <div className="sticky top-(--dashboard-mobile-navbar-height) z-30 mb-4 md:hidden">
+      <div ref={dockMarker} aria-hidden className="-mb-px h-px md:hidden" />
+      <div
+        ref={settingsBar}
+        data-mobile-server-settings
+        data-docked={docked}
+        className="sticky top-(--dashboard-mobile-navbar-height) z-30 mb-4 md:hidden"
+      >
         <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
           <SheetTrigger asChild>
             <Button
               type="button"
               variant="outline"
               size="lg"
-              className="w-full justify-start gap-2.5 bg-card px-3"
+              data-docked={docked}
+              className="h-(--dashboard-mobile-settings-height) w-full justify-start gap-2.5 bg-card px-3 data-[docked=true]:rounded-t-none data-[docked=true]:rounded-b-[16px] data-[docked=true]:border-t-0 data-[docked=true]:hover:bg-card"
               aria-label="Server settings"
             >
               <PanelLeft data-icon="inline-start" />
@@ -231,6 +282,7 @@ export function DashboardGuildFrame({
   return (
     <SidebarProvider
       open
+      data-dashboard-guild
       className="site-container block min-h-0 items-start gap-6 pt-7 md:flex lg:gap-8"
       style={{ "--sidebar-width": "14.5rem" } as React.CSSProperties}
     >
