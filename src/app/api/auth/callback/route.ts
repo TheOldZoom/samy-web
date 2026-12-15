@@ -7,7 +7,10 @@ export async function GET(request: NextRequest) {
     const response = await completeLogin(request);
     response.headers.set("Cache-Control", "private, no-store");
     return response;
-  } catch {
+  } catch (error) {
+    console.error("Discord OAuth callback failed", {
+      error: error instanceof Error ? error.message : "Unknown callback error",
+    });
     return NextResponse.redirect(
       new URL("/dashboard?error=service", requestOrigin(request)),
       {
@@ -23,8 +26,16 @@ async function completeLogin(request: NextRequest) {
   const state = searchParams.get("state");
   const saved = request.cookies.get("samy_oauth_state")?.value;
   const code = searchParams.get("code");
-  if (!state || !saved || state !== saved || !code)
+  if (!state || !saved || state !== saved || !code) {
+    console.warn("Discord OAuth callback rejected", {
+      origin: new URL(origin).origin,
+      hasState: Boolean(state),
+      hasStateCookie: Boolean(saved),
+      stateMatches: Boolean(state && saved && state === saved),
+      hasCode: Boolean(code),
+    });
     return NextResponse.redirect(new URL("/dashboard?error=login", origin));
+  }
   const result = await botPrivate<{
     data: {
       user: { id: string; username: string; avatar: string | null };
@@ -38,6 +49,19 @@ async function completeLogin(request: NextRequest) {
       redirectUri: new URL("/api/auth/callback", origin).toString(),
     }),
   });
+  if (result.status !== 200 || !("data" in result.body)) {
+    const message =
+      "error" in result.body &&
+      result.body.error &&
+      typeof result.body.error.message === "string"
+        ? result.body.error.message
+        : "Unexpected response from bot API";
+    console.error("Discord OAuth exchange failed", {
+      origin: new URL(origin).origin,
+      status: result.status,
+      message,
+    });
+  }
   if (result.status === 400 || result.status === 401)
     return NextResponse.redirect(new URL("/dashboard?error=login", origin));
   if (result.status !== 200 || !("data" in result.body))
