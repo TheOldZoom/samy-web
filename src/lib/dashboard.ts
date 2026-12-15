@@ -35,9 +35,9 @@ export const sections = {
     detail: "Set up the roles and channel Samy uses for moderation.",
   },
   cases: {
-    label: "Cases",
+    label: "Moderation records",
     icon: ClipboardList,
-    detail: "Review moderation actions recorded by Samy.",
+    detail: "Review cases, warnings, and private member notes.",
   },
   lockdown: {
     label: "Lockdown",

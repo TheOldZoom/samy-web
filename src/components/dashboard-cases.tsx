@@ -230,7 +230,7 @@ function CaseTable({ cases }: { cases: ModerationCase[] }) {
             <TableHead scope="col" className="w-24 pl-3 sm:w-36 sm:pl-4">
               Case
             </TableHead>
-            <TableHead scope="col"> Target</TableHead>
+            <TableHead scope="col">Target</TableHead>
             <TableHead scope="col" className="hidden lg:table-cell">
               Moderator
             </TableHead>

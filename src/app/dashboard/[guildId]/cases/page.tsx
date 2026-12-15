@@ -2,20 +2,35 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DashboardCases } from "@/components/dashboard-cases";
+import { DashboardModerationRecords } from "@/components/dashboard-moderation-records";
 import { DashboardNotice } from "@/components/dashboard-shell";
 import { DashboardCasesLoading } from "@/components/dashboard-skeletons";
+import { DashboardLink } from "@/components/dashboard-link";
+import { Button } from "@/components/ui/button";
 import { sectionHref, sections } from "@/lib/dashboard";
 import { maxCaseSearchLength } from "@/lib/dashboard-cases";
+import { moderationRecordHref } from "@/lib/dashboard-moderation-records";
 import { readDashboardSession } from "@/lib/dashboard-guild";
 
-export const metadata: Metadata = { title: "Moderation cases" };
+export const metadata: Metadata = { title: "Moderation records" };
+
+const recordViews = [
+  { value: "cases", label: "Cases" },
+  { value: "warnings", label: "Warnings" },
+  { value: "notes", label: "Notes" },
+] as const;
 
 export default async function CasesPage({
   params,
   searchParams,
 }: {
   params: Promise<{ guildId: string }>;
-  searchParams: Promise<{ q?: string | string[]; before?: string | string[] }>;
+  searchParams: Promise<{
+    view?: string | string[];
+    q?: string | string[];
+    before?: string | string[];
+    page?: string | string[];
+  }>;
 }) {
   const [{ guildId }, auth, query] = await Promise.all([
     params,
@@ -24,15 +39,17 @@ export default async function CasesPage({
   ]);
   if (!/^\d{15,22}$/.test(guildId)) notFound();
   const href = sectionHref(guildId, "cases");
+  const view =
+    query.view === "warnings" || query.view === "notes" ? query.view : "cases";
   if (auth.status !== "signed-in") {
     return (
       <DashboardNotice
         title={
           auth.status === "expired"
             ? "Your Discord session expired"
-            : "Moderation cases"
+            : sections.cases.label
         }
-        detail="Sign in with Discord to review moderation cases for this server."
+        detail="Sign in with Discord to review moderation records for this server."
         signIn={href}
       />
     );
@@ -58,17 +75,55 @@ export default async function CasesPage({
           {sections.cases.detail}
         </p>
       </header>
+      <nav
+        aria-label="Moderation record type"
+        className="mb-4 flex flex-wrap gap-1 border-b border-border pb-3"
+      >
+        {recordViews.map(({ value, label }) => (
+          <Button
+            asChild
+            key={value}
+            size="sm"
+            variant={view === value ? "default" : "outline"}
+          >
+            <DashboardLink
+              href={
+                value === "cases" ? href : moderationRecordHref(guildId, value)
+              }
+              aria-current={view === value ? "page" : undefined}
+            >
+              {label}
+            </DashboardLink>
+          </Button>
+        ))}
+      </nav>
       <Suspense
-        key={JSON.stringify([guildId, search, before])}
+        key={JSON.stringify([guildId, view, search, before, query.page])}
         fallback={<DashboardCasesLoading />}
       >
-        <DashboardCases
-          guildId={guildId}
-          userId={auth.session.user.id}
-          href={href}
-          search={search}
-          before={before}
-        />
+        {view === "cases" ? (
+          <DashboardCases
+            guildId={guildId}
+            userId={auth.session.user.id}
+            href={href}
+            search={search}
+            before={before}
+          />
+        ) : (
+          <DashboardModerationRecords
+            guildId={guildId}
+            userId={auth.session.user.id}
+            kind={view}
+            search={search}
+            page={
+              typeof query.page === "string" && /^\d{1,4}$/.test(query.page)
+                ? query.page
+                : query.page
+                  ? "invalid"
+                  : ""
+            }
+          />
+        )}
       </Suspense>
     </main>
   );

@@ -32,10 +32,23 @@ async function handler(
     path.length < 2 ||
     path.length > 3 ||
     (path.length === 3 &&
-      !["settings", "messages", "preview", "lockdown"].includes(resource))
+      ![
+        "settings",
+        "messages",
+        "preview",
+        "lockdown",
+        "cases",
+        "warnings",
+        "notes",
+      ].includes(resource))
   )
     return dashboardError("Unknown dashboard route", 404);
-  const method = resource === "settings" ? "PUT" : resource ? "POST" : "GET";
+  const method =
+    resource === "settings"
+      ? "PUT"
+      : resource && ["messages", "preview", "lockdown"].includes(resource)
+        ? "POST"
+        : "GET";
   if (request.method !== method)
     return dashboardError("Method not allowed", 405);
 
@@ -44,11 +57,15 @@ async function handler(
     body = await request.text();
     if (body.length > 100_000) return dashboardError("Request too large", 413);
   }
-  const result = await botPrivate(path.join("/"), {
-    method,
-    body,
-    headers: { "X-Samy-User-Id": session.user.id },
-  });
+  const query = method === "GET" ? request.nextUrl.searchParams.toString() : "";
+  const result = await botPrivate(
+    `${path.join("/")}${query ? `?${query}` : ""}`,
+    {
+      method,
+      body,
+      headers: { "X-Samy-User-Id": session.user.id },
+    },
+  );
   const headers = new Headers(privateHeaders);
   if (result.retryAfter) headers.set("Retry-After", result.retryAfter);
   return NextResponse.json(result.body, {

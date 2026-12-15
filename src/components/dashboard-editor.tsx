@@ -208,7 +208,7 @@ function Overview({ data }: { data: GuildData }) {
             className="site-link text-sm"
             href={sectionHref(data.guild.id, "cases")}
           >
-            Review cases
+            Review moderation records
           </DashboardLink>
         </section>
       </div>
