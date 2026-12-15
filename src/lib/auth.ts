@@ -47,6 +47,8 @@ export type DiscordGuild = {
   id: string;
   name: string;
   icon: string | null;
+  banner: string | null;
+  approximate_member_count?: number;
   permissions: string;
   owner: boolean;
 };
@@ -59,7 +61,7 @@ export async function getDashboardGuilds(
 > {
   try {
     const response = await fetch(
-      "https://discord.com/api/v10/users/@me/guilds?limit=200",
+      "https://discord.com/api/v10/users/@me/guilds?limit=200&with_counts=true",
       {
         headers: { Authorization: `Bearer ${session.accessToken}` },
         cache: "no-store",

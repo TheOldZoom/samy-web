@@ -12,23 +12,18 @@ import {
   Wrench,
 } from "lucide-react";
 import type { Command, CommandOption } from "@/lib/bot";
-import { commandExamples } from "@/lib/command-examples";
-import { exampleMessage } from "@/lib/command-preview";
-import { cn } from "@/lib/utils";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "./ui/accordion";
-import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import {
   CommandDirectoryHeader,
   CommandDirectoryLayout,
 } from "./command-directory-layout";
-import { DiscordMessagePreview } from "./discord-message-preview";
 
 const permissions = [
   [1n, "Kick Members"],
@@ -50,14 +45,12 @@ const categoryIcons: Record<string, typeof Terminal> = {
   fun: Smile,
 };
 const categoryOrder = ["server", "moderation", "utility", "fun"];
-const batchSize = 18;
 
 type CommandNode = {
   path: string;
   description: string;
   parameters: CommandOption[];
   children: CommandNode[];
-  subcommandCount: number;
 };
 
 function permissionLabel(value: string | null) {
@@ -98,10 +91,6 @@ function commandNode(
     description,
     parameters,
     children,
-    subcommandCount: children.reduce(
-      (count, child) => count + (child.subcommandCount || 1),
-      0,
-    ),
   };
 }
 
@@ -116,20 +105,13 @@ function matchesQuery(node: CommandNode, terms: string[]): boolean {
   return terms.every((term) => text.includes(term));
 }
 
-function filterCommand(node: CommandNode, terms: string[]): CommandNode | null {
-  if (matchesQuery(node, terms)) return node;
-  const children = node.children
-    .map((child) => filterCommand(child, terms))
-    .filter((child) => child !== null);
-  if (!children.length) return null;
-  return {
-    ...node,
-    children,
-    subcommandCount: children.reduce(
-      (count, child) => count + (child.subcommandCount || 1),
-      0,
-    ),
-  };
+function flattenCommand(
+  command: Command,
+  node: CommandNode,
+): Array<{ command: Command; node: CommandNode }> {
+  return node.children.length
+    ? node.children.flatMap((child) => flattenCommand(command, child))
+    : [{ command, node }];
 }
 
 function Usage({ node }: { node: CommandNode }) {
@@ -166,71 +148,36 @@ function Usage({ node }: { node: CommandNode }) {
 function CommandRow({
   node,
   command,
-  search,
-  nested = false,
 }: {
   node: CommandNode;
   command: Command;
-  search: boolean;
-  nested?: boolean;
 }) {
-  const branch = node.children.length > 0;
-  const sample = !nested ? commandExamples.get(command.name) : undefined;
-  const cooldown = nested
-    ? command.cooldowns?.[node.path.split(" ").slice(1).join(" ")]
-    : command.cooldown;
+  const isRoot = node.path === `/${command.name}`;
+  const cooldown = isRoot
+    ? command.cooldown
+    : command.cooldowns?.[node.path.split(" ").slice(1).join(" ")];
 
   return (
     <AccordionItem
       value={node.path}
-      className={cn(
-        nested
-          ? "min-w-0 border-0 border-t border-border"
-          : "min-w-0 rounded-[16px] border border-border bg-card/95 last:border-b data-[state=open]:border-white/20",
-      )}
+      className="min-w-0 rounded-[16px] border border-border bg-card/95 last:border-b data-[state=open]:border-white/20"
     >
-      <AccordionTrigger
-        className={cn(
-          "group min-w-0 items-center gap-3 px-4 text-left hover:bg-white/[.035] hover:no-underline [&>svg]:translate-y-0 [&>svg]:-rotate-90 [&[data-state=open]>svg]:rotate-0",
-          nested
-            ? "min-h-12 rounded-none py-2.5 pl-5 sm:pl-6"
-            : "min-h-15 rounded-[15px] py-3 sm:px-5",
-        )}
-      >
-        <span
-          className={cn(
-            "flex min-w-0 flex-1 flex-col gap-1",
-            branch
-              ? "sm:flex-row sm:items-center sm:justify-between sm:gap-3"
-              : "sm:flex-row sm:items-baseline sm:gap-5",
-          )}
-        >
+      <AccordionTrigger className="group min-h-15 min-w-0 items-center gap-3 rounded-[15px] px-4 py-3 text-left hover:bg-white/[.035] hover:no-underline sm:px-5 [&>svg]:translate-y-0 [&>svg]:-rotate-90 [&[data-state=open]>svg]:rotate-0">
+        <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-5">
           <code className="wrap-anywhere font-mono text-[13px] font-semibold text-foreground sm:text-sm">
             {node.path}
           </code>
-          {branch ? (
-            <span className="shrink-0 text-xs font-normal text-muted-foreground">
-              {node.subcommandCount}{" "}
-              {node.subcommandCount === 1 ? "subcommand" : "subcommands"}
-            </span>
-          ) : (
-            <span className="min-w-0 truncate text-sm font-normal text-muted-foreground">
-              {node.description}
-            </span>
-          )}
+          <span className="min-w-0 truncate text-sm font-normal text-muted-foreground">
+            {node.description}
+          </span>
         </span>
       </AccordionTrigger>
 
       <AccordionContent className="p-0 text-muted-foreground">
-        <div
-          className={cn(
-            "grid gap-4 border-t border-border px-4 py-3.5 text-sm",
-            nested ? "pl-5 sm:px-6" : "sm:px-5",
-          )}
-        >
+        <div className="grid gap-4 border-t border-border px-4 py-3.5 text-sm sm:px-5">
           <p>{node.description}</p>
-          {!branch && <Usage node={node} />}
-          {!nested && (
+          <Usage node={node} />
+          {isRoot && (
             <div className="grid gap-1">
               <h4 className="text-sm font-semibold text-foreground">
                 Default Discord permissions
@@ -239,43 +186,7 @@ function CommandRow({
             </div>
           )}
           {cooldown != null && <p>Cooldown {cooldown}s</p>}
-          {sample && (
-            <div className="grid max-w-xl gap-2">
-              <h4 className="text-sm font-semibold text-foreground">
-                Discord example
-              </h4>
-              {sample.context && <p>{sample.context}</p>}
-              <DiscordMessagePreview
-                channel="bot-commands"
-                preview={exampleMessage(sample)}
-                composer={<code>{sample.invocation}</code>}
-              />
-            </div>
-          )}
         </div>
-        {branch && (
-          <Accordion
-            type="multiple"
-            defaultValue={
-              search
-                ? node.children
-                    .filter((child) => child.children.length)
-                    .map((child) => child.path)
-                : []
-            }
-            className="bg-black/25"
-          >
-            {node.children.map((child) => (
-              <CommandRow
-                key={child.path}
-                node={child}
-                command={command}
-                search={search}
-                nested
-              />
-            ))}
-          </Accordion>
-        )}
       </AccordionContent>
     </AccordionItem>
   );
@@ -292,18 +203,15 @@ export function CommandList({
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState("All");
-  const [limit, setLimit] = useState(batchSize);
   const input = useRef<HTMLInputElement>(null);
   const directory = useMemo(
     () =>
-      commands.map((command) => ({
-        command,
-        node: commandNode(
-          `/${command.name}`,
-          command.description,
-          command.options,
+      commands.flatMap((command) =>
+        flattenCommand(
+          command,
+          commandNode(`/${command.name}`, command.description, command.options),
         ),
-      })),
+      ),
     [commands],
   );
   const counts = new Map<string, number>();
@@ -321,10 +229,12 @@ export function CommandList({
   const terms = search.split(/\s+/).filter(Boolean);
   const visible = directory.flatMap(({ command, node }) => {
     if (category !== "All" && command.category !== category) return [];
-    const match = filterCommand(node, terms);
-    return match ? [{ command, node: match }] : [];
+    return matchesQuery(node, terms) ? [{ command, node }] : [];
   });
-  const shown = visible.slice(0, limit);
+  const grouped = categories.slice(1).flatMap((name) => {
+    const entries = visible.filter(({ command }) => command.category === name);
+    return entries.length ? [{ name, entries }] : [];
+  });
   const CategoryIcon = categoryIcons[category] ?? Terminal;
 
   useEffect(() => {
@@ -366,7 +276,6 @@ export function CommandList({
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
-                setLimit(batchSize);
               }}
               className="h-12 rounded-[14px] border-border bg-card pl-10 pr-10"
               aria-label="Search commands and subcommands"
@@ -408,7 +317,6 @@ export function CommandList({
               onValueChange={(name) => {
                 if (!name) return;
                 setCategory(name);
-                setLimit(batchSize);
               }}
             >
               {categories.map((name) => {
@@ -457,27 +365,59 @@ export function CommandList({
             </div>
           </div>
 
-          <Accordion
-            key={`${category}:${search}`}
-            type="multiple"
-            defaultValue={
-              search
-                ? shown
-                    .filter(({ node }) => node.children.length)
-                    .map(({ node }) => node.path)
-                : []
-            }
-            className="grid grid-cols-1 gap-2.5"
-          >
-            {shown.map(({ command, node }) => (
-              <CommandRow
-                key={command.name}
-                node={node}
-                command={command}
-                search={Boolean(search)}
-              />
-            ))}
-          </Accordion>
+          {category === "All" ? (
+            <div className="grid gap-7">
+              {grouped.map(({ name, entries }) => {
+                const Icon = categoryIcons[name] ?? Terminal;
+                return (
+                  <section
+                    key={name}
+                    aria-labelledby={`commands-${name}-heading`}
+                    className="grid gap-3"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Icon
+                        aria-hidden
+                        className="size-4 text-muted-foreground"
+                      />
+                      <h3
+                        id={`commands-${name}-heading`}
+                        className="text-base font-semibold capitalize"
+                      >
+                        {name}
+                      </h3>
+                      <span className="text-sm text-muted-foreground tabular-nums">
+                        {search ? entries.length : counts.get(name)}
+                      </span>
+                    </div>
+                    <Accordion
+                      key={`${name}:${search}`}
+                      type="multiple"
+                      className="grid grid-cols-1 gap-2.5"
+                    >
+                      {entries.map(({ command, node }) => (
+                        <CommandRow
+                          key={node.path}
+                          node={node}
+                          command={command}
+                        />
+                      ))}
+                    </Accordion>
+                  </section>
+                );
+              })}
+            </div>
+          ) : (
+            <Accordion
+              key={`${category}:${search}`}
+              type="multiple"
+              className="grid grid-cols-1 gap-2.5"
+            >
+              {visible.map(({ command, node }) => (
+                <CommandRow key={node.path} node={node} command={command} />
+              ))}
+            </Accordion>
+          )}
           {!visible.length && (
             <p className="panel p-6 text-muted-foreground">
               {unavailable
@@ -486,16 +426,6 @@ export function CommandList({
                   ? "Samy has no commands available right now."
                   : "No commands match your search."}
             </p>
-          )}
-          {visible.length > limit && (
-            <div className="mt-6 text-center">
-              <Button
-                variant="outline"
-                onClick={() => setLimit(limit + batchSize)}
-              >
-                Show more commands
-              </Button>
-            </div>
           )}
         </section>
       </CommandDirectoryLayout>

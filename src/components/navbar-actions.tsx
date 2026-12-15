@@ -194,9 +194,7 @@ export function NavbarActions({
           variant="ghost"
           className="hidden px-1.5 min-[360px]:inline-flex sm:px-3"
         >
-          <PublicNavLink href="/dashboard" dashboardLabel="Dashboard">
-            Log in
-          </PublicNavLink>
+          <a href="/api/auth/login">Log in</a>
         </Button>
       )}
       {!dashboard && (
@@ -271,9 +269,9 @@ export function NavbarActions({
                 variant="ghost"
                 className="w-full justify-start gap-3 px-2 text-muted-foreground"
               >
-                <PublicNavLink href="/dashboard" onNavigate={closeNavigation}>
+                <a href="/api/auth/login" onClick={closeNavigation}>
                   <LogIn data-icon="inline-start" /> Log in
-                </PublicNavLink>
+                </a>
               </Button>
             )}
             {!dashboard && (
