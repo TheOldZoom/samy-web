@@ -1,6 +1,7 @@
 import { requestOrigin } from "@/lib/request-origin";
 import { NextRequest, NextResponse } from "next/server";
 import { dashboardReturnTo, sealSession } from "@/lib/auth";
+import { botPrivate } from "@/lib/bot";
 export async function GET(request: NextRequest) {
   try {
     const response = await completeLogin(request);
@@ -24,53 +25,28 @@ async function completeLogin(request: NextRequest) {
   const code = searchParams.get("code");
   if (!state || !saved || state !== saved || !code)
     return NextResponse.redirect(new URL("/dashboard?error=login", origin));
-  const id = process.env.DISCORD_CLIENT_ID;
-  const secret = process.env.DISCORD_CLIENT_SECRET;
-  if (!id || !secret)
-    return NextResponse.redirect(new URL("/dashboard?error=config", origin));
-  const body = new URLSearchParams({
-    client_id: id,
-    client_secret: secret,
-    grant_type: "authorization_code",
-    code,
-    redirect_uri: new URL("/api/auth/callback", origin).toString(),
+  const result = await botPrivate<{
+    data: {
+      user: { id: string; username: string; avatar: string | null };
+      accessToken: string;
+      expiresIn: number;
+    };
+  }>("auth/discord/exchange", {
+    method: "POST",
+    body: JSON.stringify({
+      code,
+      redirectUri: new URL("/api/auth/callback", origin).toString(),
+    }),
   });
-  const tokenResponse = await fetch(
-    "https://discord.com/api/v10/oauth2/token",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body,
-      cache: "no-store",
-      signal: AbortSignal.timeout(7000),
-    },
-  );
-  if (tokenResponse.status >= 500 || tokenResponse.status === 429)
-    throw new Error("Discord token service unavailable");
-  if (!tokenResponse.ok)
+  if (result.status === 400 || result.status === 401)
     return NextResponse.redirect(new URL("/dashboard?error=login", origin));
-  const token = (await tokenResponse.json()) as {
-    access_token: string;
-    expires_in: number;
-  };
-  const userResponse = await fetch("https://discord.com/api/v10/users/@me", {
-    headers: { Authorization: `Bearer ${token.access_token}` },
-    cache: "no-store",
-    signal: AbortSignal.timeout(7000),
-  });
-  if (userResponse.status >= 500 || userResponse.status === 429)
-    throw new Error("Discord identity service unavailable");
-  if (!userResponse.ok)
-    return NextResponse.redirect(new URL("/dashboard?error=login", origin));
-  const user = (await userResponse.json()) as {
-    id: string;
-    username: string;
-    avatar: string | null;
-  };
-  const expiresAt = Date.now() + token.expires_in * 1000;
+  if (result.status !== 200 || !("data" in result.body))
+    throw new Error("Bot API could not complete Discord sign-in");
+  const { user, accessToken, expiresIn } = result.body.data;
+  const expiresAt = Date.now() + expiresIn * 1000;
   const sealed = await sealSession({
-    user: { id: user.id, username: user.username, avatar: user.avatar },
-    accessToken: token.access_token,
+    user,
+    accessToken,
     expiresAt,
   });
   const response = NextResponse.redirect(
@@ -83,7 +59,7 @@ async function completeLogin(request: NextRequest) {
     httpOnly: true,
     secure: requestOrigin(request).startsWith("https:"),
     sameSite: "lax",
-    maxAge: token.expires_in + 86400,
+    maxAge: expiresIn + 86400,
     path: "/",
   });
   response.cookies.delete("samy_oauth_state");

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { EncryptJWT, jwtDecrypt } from "jose";
 import { createHash } from "node:crypto";
+import { botPrivate } from "./bot";
 export type Session = {
   user: { id: string; username: string; avatar: string | null };
   accessToken: string;
@@ -59,28 +60,22 @@ export async function getDashboardGuilds(
   | { status: "ok"; guilds: DiscordGuild[] }
   | { status: "expired" | "unavailable" }
 > {
-  try {
-    const response = await fetch(
-      "https://discord.com/api/v10/users/@me/guilds?limit=200&with_counts=true",
-      {
-        headers: { Authorization: `Bearer ${session.accessToken}` },
-        cache: "no-store",
-        signal: AbortSignal.timeout(7000),
-      },
-    );
-    if (response.status === 401) return { status: "expired" };
-    if (!response.ok) return { status: "unavailable" };
-    const guilds = (await response.json()) as DiscordGuild[];
-    return {
-      status: "ok",
-      guilds: guilds.filter(
-        (guild) =>
-          guild.owner || Boolean(BigInt(guild.permissions) & (32n | 8n)),
-      ),
-    };
-  } catch {
+  const result = await botPrivate<{ data: { guilds: DiscordGuild[] } }>(
+    "users/guilds",
+    {
+      method: "POST",
+      headers: { "X-Samy-User-Id": session.user.id },
+      body: JSON.stringify({ accessToken: session.accessToken }),
+    },
+  );
+  if (result.status === 401) return { status: "expired" };
+  if (
+    result.status !== 200 ||
+    !("data" in result.body) ||
+    !Array.isArray(result.body.data.guilds)
+  )
     return { status: "unavailable" };
-  }
+  return { status: "ok", guilds: result.body.data.guilds };
 }
 
 export async function getGuilds(session: Session) {

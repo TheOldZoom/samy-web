@@ -4,8 +4,7 @@ import { dashboardReturnTo } from "@/lib/auth";
 import { randomBytes } from "node:crypto";
 export async function GET(request: NextRequest) {
   const id = process.env.DISCORD_CLIENT_ID;
-  const secret = process.env.DISCORD_CLIENT_SECRET;
-  if (!id || !secret)
+  if (!id)
     return NextResponse.redirect(
       new URL("/dashboard?error=config", requestOrigin(request)),
     );
