@@ -10,6 +10,7 @@ import {
   type EditorSection,
   type GuildData,
 } from "@/lib/dashboard";
+import { waitForModerationJob } from "@/lib/moderation-jobs";
 import { GuildIdentity } from "./dashboard-guild-frame";
 import { DashboardLink } from "./dashboard-link";
 import {
@@ -21,6 +22,7 @@ import {
 } from "./dashboard-settings";
 import { DashboardMessages } from "./dashboard-messages";
 import { DashboardShowcase } from "./dashboard-showcase";
+import { DashboardVerification } from "./dashboard-verification";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
@@ -291,6 +293,8 @@ export function DashboardEditor({
     setBusy(true);
     let latest: GuildData | null = null;
     let saved = 0;
+    let queuedJob = false;
+    let completionMessage: string | null = null;
     try {
       for (const payload of payloads) {
         const response = await fetch(
@@ -301,20 +305,75 @@ export function DashboardEditor({
             body: JSON.stringify(payload),
           },
         );
-        const result = await response.json();
-        if (!response.ok || !result.data)
+        const result = (await response.json()) as {
+          data?: GuildData | { jobId?: unknown; label?: unknown };
+          error?: { message?: string };
+        };
+        if (response.status === 202) {
+          const job =
+            result.data &&
+            typeof result.data === "object" &&
+            "jobId" in result.data
+              ? result.data
+              : null;
+          if (typeof job?.jobId !== "string")
+            throw new Error(
+              result.error?.message ?? "Could not start moderation setup.",
+            );
+          queuedJob = true;
+          toast.loading(
+            typeof job.label === "string"
+              ? `${job.label} is queued.`
+              : "Moderation setup is queued.",
+            { id: "moderation-job" },
+          );
+          const finishedJob = await waitForModerationJob(
+            data.guild.id,
+            job.jobId,
+            (message) => {
+              toast.loading(message, { id: "moderation-job" });
+            },
+          );
+          completionMessage = finishedJob.message;
+          const refreshed = await fetch(
+            `/api/dashboard/guilds/${data.guild.id}`,
+            { cache: "no-store" },
+          );
+          const refreshedResult = (await refreshed.json()) as {
+            data?: GuildData;
+            error?: { message?: string };
+          };
+          if (!refreshed.ok || !refreshedResult.data)
+            throw new Error(
+              refreshedResult.error?.message ??
+                "Could not refresh the server settings.",
+            );
+          latest = refreshedResult.data;
+          saved += 1;
+          continue;
+        }
+        if (!response.ok || !result.data || !("guild" in result.data))
           throw new Error(result.error?.message || "Could not save changes.");
         latest = result.data;
         saved += 1;
       }
-      toast.success("Changes saved");
+      if (queuedJob)
+        toast.success("Moderation changes complete", {
+          id: "moderation-job",
+          description: completionMessage ?? undefined,
+        });
+      else toast.success("Changes saved");
     } catch (error) {
-      toast.error(
-        saved ? "Some changes could not be saved" : "Could not save changes",
-        {
-          description: error instanceof Error ? error.message : undefined,
-        },
-      );
+      const message = error instanceof Error ? error.message : undefined;
+      if (queuedJob)
+        toast.error(message ?? "Moderation setup failed", {
+          id: "moderation-job",
+        });
+      else
+        toast.error(
+          saved ? "Some changes could not be saved" : "Could not save changes",
+          { description: message },
+        );
     } finally {
       if (latest) setCommitted(latest);
       setBusy(false);
@@ -324,6 +383,20 @@ export function DashboardEditor({
   };
   const commit: Commit = async (payload) =>
     (await commitBatch([payload])) === 1;
+  const refreshGuildData = async () => {
+    const response = await fetch(`/api/dashboard/guilds/${data.guild.id}`, {
+      cache: "no-store",
+    });
+    const result = (await response.json()) as {
+      data?: GuildData;
+      error?: { message?: string };
+    };
+    if (!response.ok || !result.data)
+      throw new Error(
+        result.error?.message ?? "Could not refresh the server settings.",
+      );
+    setCommitted(result.data);
+  };
   const content: Record<EditorSection, ReactNode> = {
     overview: <Overview data={data} />,
     general: <GeneralSettings data={data} busy={busy} commit={commit} />,
@@ -341,7 +414,17 @@ export function DashboardEditor({
     moderation: (
       <ModerationSettings data={data} busy={busy} commitBatch={commitBatch} />
     ),
-    lockdown: <LockdownSettings data={data} busy={busy} commit={commit} />,
+    verification: (
+      <DashboardVerification data={data} busy={busy} commit={commit} />
+    ),
+    lockdown: (
+      <LockdownSettings
+        data={data}
+        busy={busy}
+        commit={commit}
+        refreshGuildData={refreshGuildData}
+      />
+    ),
   };
 
   return (

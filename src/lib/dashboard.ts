@@ -5,6 +5,7 @@ import {
   MessageSquare,
   Settings2,
   Shield,
+  ShieldCheck,
   Store,
 } from "lucide-react";
 
@@ -33,6 +34,11 @@ export const sections = {
     label: "Moderation",
     icon: Shield,
     detail: "Set up the roles and channel Samy uses for moderation.",
+  },
+  verification: {
+    label: "Verification",
+    icon: ShieldCheck,
+    detail: "Set up member verification and choose when to alert moderators.",
   },
   cases: {
     label: "Moderation records",
@@ -90,6 +96,17 @@ export type GuildData = {
       reactionMuteRoleId: string | null;
       jailRoleId: string | null;
       jailChannelId: string | null;
+    };
+    verification: {
+      enabled: boolean;
+      roleId: string | null;
+      panelChannelId: string | null;
+      logChannelId: string | null;
+      accountAgeEnabled: boolean;
+      accountAgeDays: number;
+      joinBurstEnabled: boolean;
+      joinBurstCount: number;
+      joinBurstWindowMinutes: number;
     };
     lockdownChannels: string[];
     lockdownCategories: string[];

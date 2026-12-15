@@ -24,6 +24,19 @@ export default function Privacy() {
           session cookie. Access to server settings is checked again when you
           make changes.
         </p>
+        <h2>Member verification and risk review</h2>
+        <p>
+          Website verification uses a short-lived, single-use link, Cloudflare
+          Turnstile, and Discord identity confirmation. Verification uses the
+          Discord identity scope only; OAuth access tokens and server lists are
+          not retained for this flow. When configured by a server, Samy can flag
+          a recently created account or verification during a burst of member
+          joins for staff review. These signals do not block verification or
+          role assignment. Minimal risk details are visible to that
+          server&apos;s moderators until review and are deleted 30 days after
+          resolution. Cloudflare processes the challenge under its own privacy
+          terms.
+        </p>
         <h2>Public showcase</h2>
         <p>
           A server appears publicly only after an administrator opts in. Its

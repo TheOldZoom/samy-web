@@ -37,18 +37,28 @@ async function handler(
         "messages",
         "preview",
         "lockdown",
+        "verification-panel",
+        "moderation-jobs",
         "cases",
         "warnings",
         "notes",
+        "verification-flags",
       ].includes(resource))
   )
     return dashboardError("Unknown dashboard route", 404);
   const method =
-    resource === "settings"
-      ? "PUT"
-      : resource && ["messages", "preview", "lockdown"].includes(resource)
-        ? "POST"
-        : "GET";
+    resource === "verification-flags"
+      ? request.method
+      : resource === "settings"
+        ? "PUT"
+        : resource &&
+            ["messages", "preview", "lockdown", "verification-panel"].includes(
+              resource,
+            )
+          ? "POST"
+          : "GET";
+  if (resource === "verification-flags" && method !== "GET" && method !== "PUT")
+    return dashboardError("Method not allowed", 405);
   if (request.method !== method)
     return dashboardError("Method not allowed", 405);
 

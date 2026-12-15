@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "test": "bun test src/app/api/verification/verification.test.ts",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit --incremental false",
     "sync:commands": "bun scripts/sync-commands.ts",

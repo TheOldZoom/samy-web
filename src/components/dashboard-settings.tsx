@@ -9,7 +9,6 @@ import { Alert, AlertDescription } from "./ui/alert";
 import { DashboardConfirm } from "./dashboard-confirm";
 import { DashboardSettingsForm } from "./dashboard-settings-form";
 import { SearchableSelect } from "./ui/searchable-select";
-import { SamyLogo } from "./samy-logo";
 import {
   Field,
   FieldDescription,
@@ -19,6 +18,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { CircleAlert, Plus, X } from "lucide-react";
 import { resourceName, type GuildData, type Resource } from "@/lib/dashboard";
+import { waitForModerationJob } from "@/lib/moderation-jobs";
 
 type SettingsPayload = Record<string, unknown>;
 export type Commit = (payload: SettingsPayload) => Promise<boolean>;
@@ -413,27 +413,32 @@ function Targets({
 }) {
   const [selected, setSelected] = useState("");
   const available = items.filter(({ id }) => !ids.includes(id));
+  const title =
+    kind === "channel"
+      ? "Channels"
+      : kind === "category"
+        ? "Categories"
+        : "Roles";
   return (
-    <section className="panel px-3.5 py-4 sm:px-5 grid min-w-0 gap-3 [&_label]:grid [&_label]:gap-1.5 [&_label]:text-sm [&_label]:font-medium [&_h2]:text-lg">
+    <section className="panel grid min-w-0 content-start gap-3 px-3.5 py-4 sm:px-5 [&_label]:grid [&_label]:gap-1.5 [&_label]:text-sm [&_label]:font-medium [&_h2]:text-lg">
       <h2>
-        {kind === "channel"
-          ? "Channels"
-          : kind === "category"
-            ? "Categories"
-            : "Roles"}
+        {title}{" "}
+        <span className="text-sm font-normal text-muted-foreground">
+          ({ids.length})
+        </span>
       </h2>
       {ids.length ? (
         <ul className="panel divide-y divide-border">
           {ids.map((id) => (
             <li
-              className="flex min-w-0 items-center justify-between gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 py-1"
+              className="flex min-w-0 items-center justify-between gap-2.5 px-3 py-2 sm:gap-3 sm:px-4"
               key={id}
             >
               <span
                 className={
                   items.some((item) => item.id === id)
-                    ? undefined
-                    : "text-warning"
+                    ? "min-w-0 wrap-anywhere"
+                    : "min-w-0 wrap-anywhere text-warning"
                 }
               >
                 {resourceName(items, id, kind)}
@@ -452,40 +457,45 @@ function Targets({
           ))}
         </ul>
       ) : (
-        <div className="flex items-center gap-2 text-sm">
-          <SamyLogo />
-          <p>No {kind}s configured.</p>
-        </div>
+        <p className="text-sm text-muted-foreground">
+          No {kind === "category" ? "categories" : `${kind}s`} configured yet.
+        </p>
       )}
-      <div className="grid gap-1.5">
-        <span className="font-semibold">Choose a {kind}</span>
-        <ResourceSelect
-          label={`Choose a ${kind}`}
-          entries={available}
-          value={selected}
-          onChange={setSelected}
-          kind={kind}
-          disabled={disabled || !available.length}
-          empty={`Select a ${kind}`}
-        />
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+        <div className="grid min-w-0 gap-1.5">
+          <span className="font-semibold">Choose a {kind}</span>
+          <ResourceSelect
+            label={`Choose a ${kind}`}
+            entries={available}
+            value={selected}
+            onChange={setSelected}
+            kind={kind}
+            disabled={disabled || !available.length}
+            empty={`Select a ${kind}`}
+          />
+        </div>
+        <Button
+          variant="outline"
+          type="button"
+          disabled={disabled || !selected}
+          onClick={() => {
+            change(selected, true);
+            setSelected("");
+          }}
+        >
+          <Plus size={16} aria-hidden /> Add {kind}
+        </Button>
       </div>
-      <Button
-        variant="outline"
-        className="w-fit"
-        type="button"
-        disabled={disabled || !selected}
-        onClick={() => {
-          change(selected, true);
-          setSelected("");
-        }}
-      >
-        <Plus size={16} aria-hidden /> Add {kind}
-      </Button>
     </section>
   );
 }
 
-export function LockdownSettings({ data, busy, commit }: SettingsProps) {
+export function LockdownSettings({
+  data,
+  busy,
+  commit,
+  refreshGuildData,
+}: SettingsProps & { refreshGuildData: () => Promise<void> }) {
   const router = useRouter();
   const [changes, setChanges] = useState<{
     channel: Record<string, boolean>;
@@ -540,17 +550,54 @@ export function LockdownSettings({ data, busy, commit }: SettingsProps) {
         },
       );
       const result = (await response.json()) as {
-        data?: {
-          active: boolean;
-          changed: boolean;
-          caseNumber: number | null;
-        };
+        data?:
+          | {
+              active: boolean;
+              changed: boolean;
+              caseNumber: number | null;
+            }
+          | { jobId?: unknown; label?: unknown };
         error?: { message?: string };
       };
+      if (response.status === 202) {
+        const job =
+          result.data &&
+          typeof result.data === "object" &&
+          "jobId" in result.data
+            ? result.data
+            : null;
+        if (typeof job?.jobId !== "string")
+          throw new Error(
+            result.error?.message ??
+              "The lockdown operation could not be queued.",
+          );
+        toast.loading(
+          typeof job.label === "string"
+            ? `${job.label} is queued.`
+            : "Lockdown is queued.",
+          { id: "lockdown-job" },
+        );
+        const finishedJob = await waitForModerationJob(
+          data.guild.id,
+          job.jobId,
+          (message) => {
+            toast.loading(message, { id: "lockdown-job" });
+          },
+        );
+        await refreshGuildData();
+        toast.success("Lockdown operation complete", {
+          id: "lockdown-job",
+          description: finishedJob.message ?? undefined,
+        });
+        setReason("");
+        return;
+      }
       if (!response.ok || !result.data)
         throw new Error(
           result.error?.message ?? "The server lockdown could not be changed",
         );
+      if (!("active" in result.data))
+        throw new Error("The server lockdown returned an invalid response.");
 
       toast.success(
         result.data.changed
@@ -563,6 +610,7 @@ export function LockdownSettings({ data, busy, commit }: SettingsProps) {
         error instanceof Error
           ? error.message
           : "The server lockdown could not be changed",
+        { id: "lockdown-job" },
       );
     } finally {
       setActionBusy(false);
@@ -663,7 +711,7 @@ export function LockdownSettings({ data, busy, commit }: SettingsProps) {
           lockdown.
         </p>
       )}
-      <div className="grid min-w-0 gap-3 lg:grid-cols-2">
+      <div className="grid min-w-0 items-start gap-3 lg:grid-cols-2">
         {(["channel", "category", "role"] as const).map((kind) => (
           <Targets
             key={kind}
