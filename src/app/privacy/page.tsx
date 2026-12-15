@@ -1,78 +1,42 @@
-import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
-import privacy from "@/content/legal/privacy.json";
-
-type PrivacySection = {
-  title: string;
-  body: string;
-  list?: string[];
-};
-
-type PrivacyDoc = {
-  lastUpdated: string;
-  intro: string;
-  sections: PrivacySection[];
-};
-
-export default function PrivacyPage() {
-  const doc = privacy as PrivacyDoc;
-
+import { PageIntro } from "@/components/page-intro";
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Privacy" };
+export default function Privacy() {
   return (
-    <main className="relative min-h-[calc(100vh-4rem)]">
-      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-[120px]" />
-      </div>
-
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="mb-10 flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-border-subtle/60 bg-bg-card/40 text-accent backdrop-blur-sm">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
-
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
-              Privacy Policy
-            </h1>
-
-            <p className="mt-1.5 text-sm text-text-secondary">
-              Last updated: {doc.lastUpdated}
-            </p>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border-subtle/60 bg-bg-card/60 p-6 text-left backdrop-blur-xl sm:p-8">
-          <div className="prose prose-invert max-w-none space-y-6 text-sm leading-7 text-text-secondary">
-            <p>{doc.intro}</p>
-
-            {doc.sections.map((section) => (
-              <section key={section.title}>
-                <h2 className="text-base font-semibold tracking-tight text-text-primary">
-                  {section.title}
-                </h2>
-                <p>{section.body}</p>
-
-                {section.list && section.list.length > 0 && (
-                  <ul className="mt-3 list-disc space-y-1.5 pl-5 text-text-secondary">
-                    {section.list.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-6 flex justify-center">
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-border-hover bg-bg-card/50 px-6 py-3 text-sm font-medium text-text-primary transition-all hover:bg-bg-elevated"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            back home
-          </Link>
-        </div>
-      </div>
+    <main className="site-container reading-page pb-14">
+      <PageIntro title="Privacy">
+        How Samy uses information to provide its features.
+      </PageIntro>
+      <article className="panel grid gap-3 px-4 py-5 text-base leading-relaxed text-muted-foreground sm:px-7 sm:py-7 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:text-foreground [&_h2:first-child]:mt-0">
+        <h2>Bot data</h2>
+        <p>
+          Samy stores Discord IDs and the settings needed for server
+          configuration, AFK status, family features, moderation records, and
+          command usage. Moderation records can include reasons and notes
+          entered by server staff. When Samy logs a case, it saves the available
+          Discord usernames and avatar hashes for the affected user and
+          moderator so authorized staff can identify them in the dashboard.
+        </p>
+        <h2>Website and login</h2>
+        <p>
+          Discord sign-in provides your account identity and server list so the
+          dashboard can show servers you can manage. The site keeps an encrypted
+          session cookie. Access to server settings is checked again when you
+          make changes.
+        </p>
+        <h2>Public showcase</h2>
+        <p>
+          A server appears publicly only after an administrator opts in. Its
+          name, icon, banner, listing description, member count, tags, and last
+          bump may be shown. When staff choose an invite channel, Samy creates a
+          Discord invite for visitors. Staff can remove the listing at any time.
+        </p>
+        <h2>Questions and deletion</h2>
+        <p>
+          For questions about data or deletion requests, contact the maintainers
+          through the Samy support server or GitHub repository.
+        </p>
+      </article>
     </main>
   );
 }

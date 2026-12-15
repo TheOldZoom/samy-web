@@ -1,0 +1,678 @@
+[
+  {
+    "name": "afk",
+    "description": "Set your AFK status for this server",
+    "category": "utility",
+    "options": [
+      {
+        "name": "reason",
+        "description": "Why you're away",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "avatar",
+    "description": "Shows a user's avatar",
+    "category": "utility",
+    "options": [
+      {
+        "name": "user",
+        "description": "The user to look up (defaults to you)",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "global",
+        "description": "Show the global avatar instead of the server avatar",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "ban",
+    "description": "Ban a user, optionally temporarily.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "user",
+        "description": "User to ban.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "reason",
+        "description": "Reason for the ban.",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "duration",
+        "description": "How long the ban should last, such as 1d or 12h.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "banner",
+    "description": "Shows a user's profile banner",
+    "category": "utility",
+    "options": [
+      {
+        "name": "user",
+        "description": "The user to look up (defaults to you)",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "builder",
+    "description": "Build and send a text, embed, or Components V2 message.",
+    "category": "utility",
+    "options": [
+      {
+        "name": "message",
+        "description": "Plain text, an {embed} script, or a {cv2} script.",
+        "type": 0,
+        "required": true
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "calc",
+    "description": "Calculate a mathematical expression",
+    "category": "utility",
+    "options": [
+      {
+        "name": "expression",
+        "description": "For example: sqrt(144) + 2^3",
+        "type": 0,
+        "required": true
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "cases",
+    "description": "View moderation cases.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "user",
+        "description": "Filter by user.",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "case-number",
+        "description": "Specific case number.",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "page",
+        "description": "Page number.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "color",
+    "description": "Shows information about a color",
+    "category": "utility",
+    "options": [
+      {
+        "name": "color",
+        "description": "A HEX, RGB, or HSL color",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "config",
+    "description": "Configure this server.",
+    "category": "server",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "convert",
+    "description": "Convert between units and currencies",
+    "category": "utility",
+    "options": [
+      {
+        "name": "value",
+        "description": "The amount to convert",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "from",
+        "description": "Source unit or currency code, such as km or USD",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "to",
+        "description": "Target unit or currency code, such as mi or EUR",
+        "type": 0,
+        "required": true
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "emoji",
+    "description": "Enlarge a custom emoji.",
+    "category": "utility",
+    "options": [
+      {
+        "name": "emoji",
+        "description": "The emoji to enlarge.",
+        "type": 0,
+        "required": true
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "family",
+    "description": "Build and explore your family",
+    "category": "fun",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "fun",
+    "description": "Fun commands and random content",
+    "category": "fun",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "hide",
+    "description": "Hide or unhide a channel for a role or member.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "target",
+        "description": "Role or member; defaults to everyone.",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "channel",
+        "description": "Channel; defaults to this channel.",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "state",
+        "description": "Visibility change.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "jail",
+    "description": "Jail a member.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "user",
+        "description": "Member to jail.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "duration",
+        "description": "How long the member should be jailed, such as 10m or 1h.",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "reason",
+        "description": "Reason for the jail.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "kick",
+    "description": "Kick a member.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "user",
+        "description": "Member to kick.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "reason",
+        "description": "Reason for the kick.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "lockdown",
+    "description": "Enable or disable the configured lockdown.",
+    "category": "moderation",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "mute",
+    "description": "mute a member.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "user",
+        "description": "Member to mute.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "duration",
+        "description": "Duration such as 10m, 1h, or 7d; defaults to 10m.",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "reason",
+        "description": "Reason for the mute.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "nick",
+    "description": "Change or reset a member's nickname.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "user",
+        "description": "Member whose nickname to change.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "nickname",
+        "description": "New nickname. Leave empty to reset it.",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "force",
+        "description": "Keep the nickname locked so the member cannot change it.",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "reason",
+        "description": "Reason for the change.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "notes",
+    "description": "View and manage member notes.",
+    "category": "moderation",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "nuke",
+    "description": "Delete and recreate a text channel.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "channel",
+        "description": "Channel to recreate; defaults to this channel.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "ping",
+    "description": "Replies with pong",
+    "category": "utility",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "purge",
+    "description": "Delete multiple messages from a channel.",
+    "category": "moderation",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "say",
+    "description": "Send a message as the bot to a channel.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "message",
+        "description": "Plain text, or an {embed}/{cv2} script.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "channel",
+        "description": "Where to send the message (defaults to this channel).",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "server",
+    "description": "Shows information about this server",
+    "category": "utility",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "shorten",
+    "description": "Shorten long URLs into shareable links",
+    "category": "utility",
+    "options": [
+      {
+        "name": "url",
+        "description": "The URL to shorten",
+        "type": 0,
+        "required": true
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "slowmode",
+    "description": "Set a channel's slowmode delay.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "duration",
+        "description": "Duration up to 6h, or 0 to disable.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "channel",
+        "description": "Channel; defaults to this channel.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "softban",
+    "description": "Ban then immediately unban a user to delete their messages.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "user",
+        "description": "User to softban.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "days",
+        "description": "Days of messages to delete, from 1 to 7 (default 1).",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "reason",
+        "description": "Reason for the softban.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "text",
+    "description": "Encode and transform text",
+    "category": "utility",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "timezone",
+    "description": "Manage and compare timezones",
+    "category": "utility",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "translate",
+    "description": "Translate text between languages",
+    "category": "utility",
+    "options": [
+      {
+        "name": "text",
+        "description": "The text to translate",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "from",
+        "description": "Source language (detected automatically by default)",
+        "type": 0,
+        "required": false
+      },
+      {
+        "name": "to",
+        "description": "Target language (defaults to English)",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "unban",
+    "description": "Unban a user.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "user",
+        "description": "User to unban.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "reason",
+        "description": "Reason for the unban.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "unjail",
+    "description": "Remove the jail role from a member.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "user",
+        "description": "Member to unjail.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "reason",
+        "description": "Reason for the unjail.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "unmute",
+    "description": "Remove a member's timeout.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "user",
+        "description": "Member to unmute.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "reason",
+        "description": "Reason for the unmute.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "urban",
+    "description": "Search Urban Dictionary for a definition.",
+    "category": "utility",
+    "options": [
+      {
+        "name": "query",
+        "description": "The word or phrase to search for.",
+        "type": 0,
+        "required": true
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "user",
+    "description": "Shows information about a user",
+    "category": "utility",
+    "options": [
+      {
+        "name": "user",
+        "description": "The user to look up (defaults to you)",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "warn",
+    "description": "Warn a member.",
+    "category": "moderation",
+    "options": [
+      {
+        "name": "user",
+        "description": "Member to warn.",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "reason",
+        "description": "Reason for the warning.",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "warnings",
+    "description": "View and manage warnings.",
+    "category": "moderation",
+    "options": [],
+    "permissions": null,
+    "cooldown": null
+  },
+  {
+    "name": "weather",
+    "description": "Check the weather for a location",
+    "category": "utility",
+    "options": [
+      {
+        "name": "location",
+        "description": "A city or location, such as San José, Costa Rica",
+        "type": 0,
+        "required": true
+      },
+      {
+        "name": "unit",
+        "description": "Which measurement system to use",
+        "type": 0,
+        "required": false
+      }
+    ],
+    "permissions": null,
+    "cooldown": null
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "---Start here---",
+    "getting-started",
+    "dashboard",
+    "---Features---",
+    "moderation",
+    "welcome-and-leave",
+    "message-builder",
+    "scripting",
+    "showcase",
+    "---Commands---",
+    "utilities",
+    "social-and-fun",
+    "---Help---",
+    "troubleshooting"
+  ]
+}

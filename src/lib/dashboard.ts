@@ -1,0 +1,111 @@
+import {
+  ClipboardList,
+  LayoutGrid,
+  LockKeyhole,
+  MessageSquare,
+  Settings2,
+  Shield,
+  Store,
+} from "lucide-react";
+
+export const sections = {
+  overview: {
+    label: "Overview",
+    icon: LayoutGrid,
+    detail: "See how Samy is set up in this server.",
+  },
+  general: {
+    label: "General",
+    icon: Settings2,
+    detail: "Control link previews for your server.",
+  },
+  showcase: {
+    label: "Showcase",
+    icon: Store,
+    detail: "Manage how your server appears in the public directory.",
+  },
+  "welcome-leave": {
+    label: "Welcome & Leave",
+    icon: MessageSquare,
+    detail: "Configure messages for when members join or leave.",
+  },
+  moderation: {
+    label: "Moderation",
+    icon: Shield,
+    detail: "Set up the roles and channel Samy uses for moderation.",
+  },
+  cases: {
+    label: "Cases",
+    icon: ClipboardList,
+    detail: "Review moderation actions recorded by Samy.",
+  },
+  lockdown: {
+    label: "Lockdown",
+    icon: LockKeyhole,
+    detail: "Choose the channels and roles affected by the lockdown command.",
+  },
+};
+
+export type Section = keyof typeof sections;
+export type EditorSection = Exclude<Section, "cases">;
+export type Installation = "installed" | "uninstalled" | "unknown";
+export type Resource = { id: string; name: string };
+export type MessageEvent = "welcome" | "leave";
+export const events = ["welcome", "leave"] as const;
+export type ConfiguredMessage = { channelId: string; message: string };
+export type GuildData = {
+  guild: Resource & {
+    icon?: string | null;
+    banner?: string | null;
+    description?: string | null;
+    memberCount: number;
+  };
+  isAdmin: boolean;
+  channels: Array<
+    Resource & {
+      canSend?: boolean;
+      canEmbed?: boolean;
+      canCreateShowcaseInvite?: boolean;
+    }
+  >;
+  roles: Array<Resource & { editable?: boolean }>;
+  lockdownChannels?: Array<Resource & { canManage?: boolean }>;
+  moderationBlocker?: string | null;
+  config: {
+    mentionLinksEnabled: boolean;
+    publicShowcaseEnabled: boolean;
+    showcase?: {
+      tags: string[];
+      description?: string | null;
+      channelId: string | null;
+      joinAvailable: boolean;
+      cleanupPending: boolean;
+      bumpedAt: string | null;
+    };
+    welcome: ConfiguredMessage[];
+    leave: ConfiguredMessage[];
+    moderation: {
+      imageMuteRoleId: string | null;
+      reactionMuteRoleId: string | null;
+      jailRoleId: string | null;
+      jailChannelId: string | null;
+    };
+    lockdownChannels: string[];
+    lockdownRoles: string[];
+  };
+};
+
+export function sectionHref(guildId: string, section: Section = "overview") {
+  return `/dashboard/${guildId}${section === "overview" ? "" : `/${section}`}`;
+}
+
+export function resourceName(
+  items: Resource[],
+  id: string,
+  kind: "channel" | "role",
+) {
+  const item = items.find((entry) => entry.id === id);
+  return item
+    ? `${kind === "channel" ? "#" : ""}${item.name}`
+    : `Missing ${kind} (${id})`;
+}

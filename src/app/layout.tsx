@@ -1,42 +1,42 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { DashboardNavigationGuard } from "@/components/dashboard-navigation-guard";
+import { AmbientBackground } from "@/components/ambient-background";
+import { FooterShell } from "@/components/footer-shell";
+import { PublicChrome } from "@/components/public-chrome";
+import { RouteTransition } from "@/components/route-transition";
+import { SiteNavbar } from "@/components/site-navbar";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
-import CatBackground from "@/components/cat-background";
-import Navbar from "@/components/navbar";
-import Footer from "@/components/footer";
-import { CatBackgroundProvider } from "@/components/cat-background-context";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
-  title: "Samy",
+  title: {
+    default: "Samy | The open-source Discord bot",
+    template: "%s | Samy",
+  },
   description:
-    "moderation, utility, Last.Fm, server management, and more. only one bot for your server.",
+    "Moderate your server, welcome members, and build Discord messages with Samy.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://samy.zoomhub.xyz",
+  ),
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-bg-base text-text-primary">
-        <CatBackgroundProvider>
-          <CatBackground />
-          <>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </>
-        </CatBackgroundProvider>
+    <html lang="en" className="dark">
+      <body className="isolate flex min-h-dvh flex-col [--dashboard-mobile-navbar-height:calc(4rem+2px)] sm:[--dashboard-mobile-navbar-height:calc(4.25rem+2px)]">
+        <AmbientBackground />
+        <DashboardNavigationGuard>
+          <SiteNavbar />
+          <RouteTransition>{children}</RouteTransition>
+          <PublicChrome>
+            <FooterShell />
+          </PublicChrome>
+        </DashboardNavigationGuard>
+        <Toaster theme="dark" position="bottom-right" />
       </body>
     </html>
   );

@@ -1,0 +1,569 @@
+---
+title: Scripting reference
+description: Complete syntax and examples for text, embeds, and Components V2.
+---
+
+Write messages in Samy’s script format for `/builder` or `/say`. If you prefer to compose visually, use the [message builder](/builder), which shows a Discord preview and validates the generated script.
+
+## Quick start
+
+Choose an embed or a Components V2 layout, then separate each parameter with `$v`:
+
+```text
+{embed}$v{title: Welcome}$v{description: Say hello!}$v{color: #a887ff}
+{cv2}$v{container: #a887ff}$v{text: # Welcome}$v{text: Say hello!}
+```
+
+Run `/builder` and paste a script into its `message` option. The examples below can be copied directly into that field. Use the [visual builder](/builder) to validate or publish a message from the site.
+
+**Jump to:** [Commands](#commands) · [Syntax](#syntax) · [Embed parameters](#embed-parameters) · [Components V2](#components-v2) · [Buttons](#buttons) · [Tips](#tips) · [Troubleshooting](#troubleshooting)
+
+## Commands
+
+### Builder
+
+Set the `message` option to plain text, an embed script, or a Components V2 script.
+
+```text
+/builder message:{embed}$v{title: Hello}$v{description: World}$v{color: #5865F2}
+/builder message:{cv2}$v{container}$v{text: Hello}$v{separator}$v{section}$v{text: Welcome}$v{button: Click && https://discord.com}
+```
+
+### Say command
+
+Use `/say` to send plain text, an embed, or a Components V2 message. Enter the text or script in the `message` option. Use the optional `channel` option to send it to a different text channel.
+
+Start an embed or Components V2 script with `{embed}` or `{cv2}`. You can also put plain text before the marker.
+
+```text
+/say message:Hello world
+/say message:Hello world channel:#general
+/say message:Hello world {delete: 10s}
+
+/say message:Hello {embed}$v{title: Title}$v{description: Body}
+/say message:{embed}$v{content: Hello}$v{title: Title}$v{description: Body}$v{delete: 1m}
+/say message:Update {embed}$v{title: Patch Notes}$v{description: We shipped something new.}$v{delete: 5m} channel:#announcements
+
+/say message:Hello {cv2}$v{container}$v{text: Welcome}$v{button: Click && https://discord.com}
+/say message:{cv2}$v{content: Hello}$v{container}$v{text: Welcome}$v{delete: 30s}
+/say message:{cv2}$v{container: #5865F2}$v{text: **Announcement**}$v{text: Please read the rules.}$v{delete: 5m} channel:#general
+```
+
+For embeds, plain text becomes the message content above the embed (`{content: ...}` also works).
+
+For Components V2, plain text or `{content: ...}` becomes a text component. Components V2 cannot use normal message content above the card.
+
+---
+
+## Syntax
+
+Scripts are made of parameters separated by `$v`:
+
+```text
+{parameter: value}$v{parameter: value}
+```
+
+- `{` starts a parameter
+- `:` separates the name from the value
+- `$v` separates parameters
+- `}` ends a parameter
+- `&&` separates multiple arguments inside one parameter
+
+You can put variables such as `{user}` or `{guild.name}` inside values. Variable support depends on the context; test the finished message before using it in your server.
+
+```text
+{description: Welcome {user} to {guild.name}}
+```
+
+---
+
+## Embed parameters
+
+| Parameter     | Example                                                        |
+| ------------- | -------------------------------------------------------------- |
+| `title`       | `{title: Hello}`                                               |
+| `description` | `{description: Welcome}`                                       |
+| `color`       | `{color: #5865F2}`                                             |
+| `url`         | `{url: https://discord.com}`                                   |
+| `thumbnail`   | `{thumbnail: https://...}`                                     |
+| `image`       | `{image: https://...}`                                         |
+| `timestamp`   | `{timestamp}`                                                  |
+| `author`      | `{author: Name && icon url && url}`                            |
+| `footer`      | `{footer: Text && icon url}`                                   |
+| `field`       | `{field: Name && Value}` or `{field: Name && Value && inline}` |
+| `button`      | `{button: Label && https://example.com}`                       |
+| `content`     | `{content: Plain text above the embed}`                        |
+| `delete`      | `{delete: 1m}` or `{delete: 5m}` or `{delete: 10s}`            |
+
+### One parameter at a time
+
+**Title**
+
+```text
+{embed}$v{title: Hello World}
+```
+
+**Description**
+
+```text
+{embed}$v{description: This is a longer description for your embed.}
+```
+
+**Color**
+
+```text
+{embed}$v{title: Blurple}$v{color: #5865F2}
+{embed}$v{title: Red}$v{color: #ED4245}
+{embed}$v{title: Green}$v{color: #57F287}
+{embed}$v{title: Decimal color}$v{color: 5793266}
+```
+
+**URL** (makes the title clickable)
+
+```text
+{embed}$v{title: Discord}$v{url: https://discord.com}
+```
+
+**Thumbnail**
+
+```text
+{embed}$v{title: Avatar}$v{thumbnail: https://cdn.discordapp.com/embed/avatars/0.png}
+```
+
+**Image**
+
+```text
+{embed}$v{title: Banner}$v{image: https://cdn.discordapp.com/embed/avatars/1.png}
+```
+
+**Timestamp**
+
+```text
+{embed}$v{title: Just now}$v{timestamp}
+```
+
+**Author**
+
+```text
+{embed}$v{author: Samy}
+{embed}$v{author: Samy && https://cdn.discordapp.com/embed/avatars/0.png}
+{embed}$v{author: Samy && https://cdn.discordapp.com/embed/avatars/0.png && https://discord.com}
+```
+
+**Footer**
+
+```text
+{embed}$v{title: Info}$v{footer: Made with Samy}
+{embed}$v{title: Info}$v{footer: Made with Samy && https://cdn.discordapp.com/embed/avatars/0.png}
+```
+
+**Fields**
+
+```text
+{embed}$v{title: Stats}$v{field: Ping && 12ms}
+{embed}$v{title: Stats}$v{field: Ping && 12ms}$v{field: API && Online}
+{embed}$v{title: Stats}$v{field: Ping && 12ms && inline}$v{field: API && Online && inline}$v{field: Status && Active && inline}
+```
+
+**Buttons** (link only)
+
+```text
+{embed}$v{button: Website && https://discord.com}
+{embed}$v{button: Website && https://discord.com}$v{button: Support && https://discord.gg/discord-developers}
+{embed}$v{button: Disabled && https://discord.com && disabled}
+```
+
+**Delete** (auto-delete message after duration)
+
+```text
+{embed}$v{title: Ephemeral Message}$v{delete: 10s}
+{embed}$v{title: Temporary Alert}$v{delete: 1m}
+{embed}$v{title: Event Announcement}$v{delete: 5m}
+```
+
+### Full embed examples
+
+**Simple announcement**
+
+```text
+{embed}$v
+{title: Server Update}$v
+{description: We added new channels and roles. Check #announcements for details.}$v
+{color: #5865F2}$v
+{timestamp}$v
+{footer: Samy}
+```
+
+**Welcome-style embed**
+
+```text
+{embed}$v
+{title: Welcome!}$v
+{description: Hey {user}, welcome to {guild.name}!}$v
+{color: #57F287}$v
+{thumbnail: https://cdn.discordapp.com/embed/avatars/0.png}$v
+{footer: Enjoy your stay}
+```
+
+**Status / info card**
+
+```text
+{embed}$v
+{author: Status Bot && https://cdn.discordapp.com/embed/avatars/2.png}$v
+{title: System Status}$v
+{description: Everything looks good right now.}$v
+{color: #57F287}$v
+{field: API && Online && inline}$v
+{field: Latency && 42ms && inline}$v
+{field: Uptime && 99.9% && inline}$v
+{timestamp}$v
+{footer: Last checked}
+```
+
+**Rules / guide**
+
+```text
+{embed}$v
+{title: Server Rules}$v
+{description: Please read before chatting.}$v
+{color: #ED4245}$v
+{field: 1. Be respectful && No harassment or hate speech.}$v
+{field: 2. No spam && Keep messages useful.}$v
+{field: 3. Use channels properly && Read channel topics.}$v
+{footer: Breaking rules may result in a mute or ban}$v
+{button: Full Rules && https://discord.com}
+```
+
+**Media embed**
+
+```text
+{embed}$v
+{title: New Artwork}$v
+{description: Check out this image.}$v
+{image: https://cdn.discordapp.com/embed/avatars/4.png}$v
+{thumbnail: https://cdn.discordapp.com/embed/avatars/0.png}$v
+{color: #FEE75C}$v
+{button: Open Image && https://cdn.discordapp.com/embed/avatars/4.png}
+```
+
+**Profile-style embed**
+
+```text
+{embed}$v
+{author: {user} && https://cdn.discordapp.com/embed/avatars/1.png}$v
+{title: User Profile}$v
+{description: Member of {guild.name}}$v
+{thumbnail: https://cdn.discordapp.com/embed/avatars/1.png}$v
+{field: Joined && Recently && inline}$v
+{field: Roles && Member && inline}$v
+{color: #EB459E}$v
+{url: https://discord.com}$v
+{timestamp}
+```
+
+**Everything together**
+
+```text
+{embed}$v
+{author: Samy && https://cdn.discordapp.com/embed/avatars/0.png && https://discord.com}$v
+{title: Kitchen Sink}$v
+{url: https://discord.com}$v
+{description: This embed uses almost every parameter.}$v
+{color: #5865F2}$v
+{thumbnail: https://cdn.discordapp.com/embed/avatars/1.png}$v
+{image: https://cdn.discordapp.com/embed/avatars/2.png}$v
+{field: Left && Value A && inline}$v
+{field: Middle && Value B && inline}$v
+{field: Right && Value C && inline}$v
+{field: Notes && Extra details go here.}$v
+{footer: Footer text && https://cdn.discordapp.com/embed/avatars/3.png}$v
+{timestamp}$v
+{button: Docs && https://discord.com}$v
+{button: Invite && https://discord.gg/discord-developers}
+```
+
+---
+
+## Components V2
+
+| Component           | Example                                             |
+| ------------------- | --------------------------------------------------- |
+| `container`         | `{container}` or `{container: #5865F2}`             |
+| `text`              | `{text: Hello World}`                               |
+| `content`           | `{content: Hello}` (alias of `text`)                |
+| `separator`         | `{separator}` or `{separator: large}`               |
+| `section`           | `{section}`                                         |
+| `thumbnail`         | `{thumbnail: https://...}` (after a section)        |
+| `media` / `gallery` | `{media: https://a.png && https://b.png}`           |
+| `button`            | `{button: Label && https://example.com}`            |
+| `delete`            | `{delete: 1m}` or `{delete: 5m}` or `{delete: 10s}` |
+
+### How nesting works
+
+Write components in order with `$v`. The position of a component determines where Samy puts it:
+
+- `{container}` owns everything after it until the next container
+- `{section}` takes up to three `{text}` blocks, then one `{button}` or `{thumbnail}`
+- `{thumbnail}` only works as a section accessory
+- Put a `{separator}` between a section and a standalone button if you want that button in the container action row. Otherwise the first button after the section becomes its accessory.
+
+### One component at a time
+
+**Container**
+
+```text
+{cv2}$v{container}$v{text: Hello}
+{cv2}$v{container: #5865F2}$v{text: Colored container}
+```
+
+**Text**
+
+```text
+{cv2}$v{container}$v{text: Plain text}
+{cv2}$v{container}$v{text: **Bold** and *italic*}
+{cv2}$v{container}$v{text: # Heading}$v{text: Body text under it}
+```
+
+**Separator**
+
+```text
+{cv2}$v{container}$v{text: Above}$v{separator}$v{text: Below}
+{cv2}$v{container}$v{text: Above}$v{separator: large}$v{text: Below}
+{cv2}$v{container}$v{text: Above}$v{separator: small && hidden}$v{text: Below}
+```
+
+**Section + button**
+
+```text
+{cv2}$v
+{container}$v
+{section}$v
+{text: Click the button}$v
+{button: Open && https://discord.com}
+```
+
+**Section + thumbnail**
+
+```text
+{cv2}$v
+{container}$v
+{section}$v
+{text: Profile card}$v
+{text: Extra line of info}$v
+{text: One more detail}$v
+{thumbnail: https://cdn.discordapp.com/embed/avatars/0.png && Discord profile icon && spoiler}
+```
+
+A thumbnail can include optional alt text and a spoiler flag. Leave the alt text argument empty to use only the flag, as in `{thumbnail: https://example.com/image.png && && spoiler}`.
+
+**Media / gallery**
+
+```text
+{cv2}$v{container}$v{media: https://cdn.discordapp.com/embed/avatars/0.png}
+{cv2}$v{container}$v{gallery: https://cdn.discordapp.com/embed/avatars/0.png && https://cdn.discordapp.com/embed/avatars/1.png}
+{cv2}$v
+{container}$v
+{text: Screenshots}$v
+{media: https://cdn.discordapp.com/embed/avatars/0.png && https://cdn.discordapp.com/embed/avatars/1.png && https://cdn.discordapp.com/embed/avatars/2.png}
+```
+
+**Buttons in a container**
+
+```text
+{cv2}$v
+{container}$v
+{text: Useful links}$v
+{button: Website && https://discord.com}$v
+{button: Support && https://discord.gg/discord-developers}$v
+{button: Docs && https://discord.com/developers/docs}
+```
+
+**Delete** (auto-delete message after duration)
+
+```text
+{cv2}$v{container}$v{text: This message will delete in 5 minutes}$v{delete: 5m}
+{cv2}$v{delete: 10s}$v{container}$v{text: Fast auto-delete}
+```
+
+### Full CV2 examples
+
+**Simple announcement**
+
+```text
+{cv2}$v
+{container: #5865F2}$v
+{text: # Server Update}$v
+{text: We shipped a few quality-of-life changes today.}$v
+{separator}$v
+{text: Check #announcements for the full list.}
+```
+
+**Welcome message**
+
+```text
+{cv2}$v
+{container: #57F287}$v
+{section}$v
+{text: # Welcome!}$v
+{text: Hey {user}, glad you joined {guild.name}.}$v
+{thumbnail: https://cdn.discordapp.com/embed/avatars/0.png}$v
+{separator}$v
+{text: Start in #general and read the rules.}$v
+{button: Rules && https://discord.com}
+```
+
+**Link card**
+
+```text
+{cv2}$v
+{container}$v
+{section}$v
+{text: **Need help?**}$v
+{text: Join the support server or read the docs.}$v
+{button: Support && https://discord.gg/discord-developers}$v
+{separator}$v
+{button: Documentation && https://discord.com/developers/docs}$v
+{button: Status Page && https://discordstatus.com}
+```
+
+**Gallery post**
+
+```text
+{cv2}$v
+{container: #FEE75C}$v
+{text: # Weekly Highlights}$v
+{text: A few moments from this week.}$v
+{separator: large}$v
+{media: https://cdn.discordapp.com/embed/avatars/0.png && https://cdn.discordapp.com/embed/avatars/1.png && https://cdn.discordapp.com/embed/avatars/2.png}$v
+{separator}$v
+{section}$v
+{text: Want to submit yours?}$v
+{button: Submit && https://discord.com}
+```
+
+**Multi-section layout**
+
+```text
+{cv2}$v
+{container}$v
+{text: # Feature Overview}$v
+{separator}$v
+{section}$v
+{text: **Moderation**}$v
+{text: Ban, kick, timeout, and case logs.}$v
+{button: Guide && https://discord.com}$v
+{separator}$v
+{section}$v
+{text: **Utility**}$v
+{text: Embeds, CV2 builders, and info commands.}$v
+{button: Examples && https://discord.com}$v
+{separator}$v
+{section}$v
+{text: **Last.fm**}$v
+{text: Now playing and listening stats.}$v
+{thumbnail: https://cdn.discordapp.com/embed/avatars/3.png}
+```
+
+**Two containers**
+
+```text
+{cv2}$v
+{container: #5865F2}$v
+{text: # Part 1}$v
+{text: First block of content.}$v
+{container: #ED4245}$v
+{text: # Part 2}$v
+{text: Second block with a different accent.}
+```
+
+**Product / store style**
+
+```text
+{cv2}$v
+{container: #EB459E}$v
+{section}$v
+{text: # Premium Plan}$v
+{text: Unlock extra features for your server.}$v
+{thumbnail: https://cdn.discordapp.com/embed/avatars/4.png}$v
+{separator}$v
+{text: - Custom welcome messages}$v
+{text: - Advanced automod}$v
+{text: - Priority support}$v
+{separator: large}$v
+{button: Buy Premium && https://discord.com}$v
+{button: Compare Plans && https://discord.com}
+```
+
+**Everything together**
+
+```text
+{cv2}$v
+{container: #5865F2}$v
+{text: # Components Showcase}$v
+{text: Text, separators, media, sections, thumbnails, and buttons.}$v
+{separator: large}$v
+{media: https://cdn.discordapp.com/embed/avatars/0.png && https://cdn.discordapp.com/embed/avatars/1.png}$v
+{separator}$v
+{section}$v
+{text: **Section with thumbnail**}$v
+{text: Accessory on the right.}$v
+{thumbnail: https://cdn.discordapp.com/embed/avatars/2.png}$v
+{separator}$v
+{section}$v
+{text: **Section with button**}$v
+{text: Accessory becomes a link button.}$v
+{button: Open Discord && https://discord.com}$v
+{separator}$v
+{text: Footer-style text at the bottom.}$v
+{button: Docs && https://discord.com/developers/docs}$v
+{button: Support && https://discord.gg/discord-developers}
+```
+
+---
+
+## Buttons
+
+Buttons are **link buttons only**.
+
+```text
+{button: Label && https://example.com}
+{button: Label && https://example.com && disabled}
+```
+
+**Embed**
+
+```text
+{embed}$v{title: Links}$v{button: Discord && https://discord.com}$v{button: GitHub && https://github.com}
+```
+
+**CV2 section accessory**
+
+```text
+{cv2}$v{container}$v{section}$v{text: Open the site}$v{button: Visit && https://discord.com}
+```
+
+**CV2 action row**
+
+```text
+{cv2}$v{container}$v{text: Pick a link}$v{button: A && https://discord.com}$v{button: B && https://discord.gg/discord-developers}
+```
+
+---
+
+## Tips
+
+- Put `$v` between every parameter
+- Use `&&` only inside multi-argument parameters like `field`, `author`, `footer`, `media`, and `button`
+- Buttons always need a real `http://` or `https://` URL
+- Thumbnails in CV2 must come after a `{section}`
+- If something is wrong, the bot replies with a clear error
+
+## Troubleshooting
+
+**A parameter does not appear.** Check that the script starts with `{embed}` or `{cv2}` and that each parameter is separated by `$v`. For a Components V2 thumbnail, put it after `{section}` and its text.
+
+**A button is missing or in the wrong place.** Link buttons need both a label and an `http://` or `https://` URL. In Components V2, a button immediately after a section becomes that section’s accessory. Add a separator before a standalone action row.
+
+**A script is rejected.** Samy reports the invalid parameter or limit. Correct the value, then run it through the [message builder](/builder) again to inspect the generated script and compiler response.
+
+**An example contains `{user}` or `{guild.name}`.** These are variables. Their values depend on where Samy runs the script, so preview the final message in the intended context.

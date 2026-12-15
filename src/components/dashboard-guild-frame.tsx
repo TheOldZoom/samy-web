@@ -1,0 +1,241 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import Image from "next/image";
+import { useSelectedLayoutSegment } from "next/navigation";
+import { ArrowLeft, PanelLeft, Server, X } from "lucide-react";
+import {
+  sectionHref,
+  sections,
+  type GuildData,
+  type Section,
+} from "@/lib/dashboard";
+import { cn } from "@/lib/utils";
+import { DashboardServerSwitcher } from "./dashboard-server-switcher";
+import { DashboardLink } from "./dashboard-link";
+import { Button } from "./ui/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "./ui/sheet";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+} from "./ui/sidebar";
+
+function SettingsNav({
+  guildId,
+  active,
+  onNavigate,
+  mobile = false,
+}: {
+  guildId: string;
+  active: Section;
+  onNavigate?: () => void;
+  mobile?: boolean;
+}) {
+  return (
+    <nav aria-label="Server settings">
+      <SidebarMenu className="gap-1">
+        {(
+          Object.entries(sections) as Array<
+            [Section, (typeof sections)[Section]]
+          >
+        ).map(([key, { label, icon: Icon }]) => (
+          <SidebarMenuItem key={key}>
+            <SidebarMenuButton
+              asChild
+              isActive={active === key}
+              className={cn(
+                "h-10",
+                mobile &&
+                  "h-12 gap-3 rounded-lg px-3 text-muted-foreground data-[active=true]:ring-1 data-[active=true]:ring-border data-[active=true]:ring-inset",
+              )}
+            >
+              <DashboardLink
+                href={sectionHref(guildId, key)}
+                aria-current={active === key ? "page" : undefined}
+                onNavigate={onNavigate}
+              >
+                <Icon aria-hidden /> {label}
+              </DashboardLink>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ))}
+      </SidebarMenu>
+    </nav>
+  );
+}
+
+export function GuildIdentity({ guild }: { guild: GuildData["guild"] }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2.5 [&_div]:min-w-0 [&_strong]:block [&_strong]:truncate [&_p]:text-sm [&_p]:text-muted-foreground">
+      {guild.icon ? (
+        <Image
+          src={guild.icon}
+          alt=""
+          width={42}
+          height={42}
+          className="size-10 shrink-0 rounded-md border border-border object-cover"
+          unoptimized
+        />
+      ) : (
+        <span className="size-10 shrink-0 rounded-md border border-border object-cover grid place-items-center bg-secondary text-muted-foreground">
+          <Server size={19} aria-hidden />
+        </span>
+      )}
+      <div>
+        <strong>{guild.name}</strong>
+        <p>{guild.memberCount.toLocaleString("en")} members</p>
+      </div>
+    </div>
+  );
+}
+
+function ServerNavigation({
+  guild,
+  section,
+}: {
+  guild: GuildData["guild"];
+  section: Section;
+}) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (event.matches) setDrawerOpen(false);
+    }
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  const closeDrawer = () => setDrawerOpen(false);
+
+  return (
+    <>
+      <Sidebar
+        collapsible="none"
+        className="sticky top-23 hidden h-fit rounded-xl border border-sidebar-border p-3 shadow-[var(--panel-shadow)] md:flex"
+      >
+        <SidebarHeader className="gap-4 p-1 pb-4">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="w-fit text-muted-foreground"
+          >
+            <DashboardLink href="/dashboard">
+              <ArrowLeft data-icon="inline-start" /> All servers
+            </DashboardLink>
+          </Button>
+          <GuildIdentity guild={guild} />
+          <DashboardServerSwitcher guildId={guild.id} section={section} />
+        </SidebarHeader>
+        <SidebarContent className="border-t border-sidebar-border pt-3">
+          <SettingsNav guildId={guild.id} active={section} />
+        </SidebarContent>
+      </Sidebar>
+      <div className="sticky top-(--dashboard-mobile-navbar-height) z-30 mb-4 md:hidden">
+        <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+          <SheetTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="w-full justify-start gap-2.5 bg-card px-3"
+              aria-label="Server settings"
+            >
+              <PanelLeft data-icon="inline-start" />
+              <span>Server settings</span>
+              <span className="ml-auto min-w-0 truncate pl-2 font-medium text-muted-foreground">
+                {guild.name}
+              </span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" fullScreen showCloseButton={false}>
+            <SheetHeader className="shrink-0 flex-row items-center justify-between gap-2 px-4 pt-4 pb-2">
+              <SheetTitle className="sr-only">Server settings</SheetTitle>
+              <SheetDescription className="sr-only">
+                Switch servers or open a settings section.
+              </SheetDescription>
+              <GuildIdentity guild={guild} />
+              <SheetClose asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close server settings"
+                >
+                  <X />
+                </Button>
+              </SheetClose>
+            </SheetHeader>
+            <div className="shrink-0 border-b border-border px-4 pt-2 pb-4">
+              <DashboardServerSwitcher
+                guildId={guild.id}
+                section={section}
+                onNavigate={closeDrawer}
+                className="h-11 px-3"
+              />
+            </div>
+            <SidebarContent className="overscroll-contain px-3 py-3">
+              <SettingsNav
+                guildId={guild.id}
+                active={section}
+                onNavigate={closeDrawer}
+                mobile
+              />
+            </SidebarContent>
+            <SheetFooter className="shrink-0 border-t border-border px-3 py-2">
+              <Button
+                asChild
+                variant="ghost"
+                className="w-full justify-start px-3 text-muted-foreground"
+              >
+                <DashboardLink href="/dashboard" onNavigate={closeDrawer}>
+                  <ArrowLeft data-icon="inline-start" /> All servers
+                </DashboardLink>
+              </Button>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </>
+  );
+}
+
+export function DashboardGuildFrame({
+  guild,
+  children,
+}: {
+  guild: GuildData["guild"];
+  children: ReactNode;
+}) {
+  const segment = useSelectedLayoutSegment();
+  const section =
+    segment && Object.hasOwn(sections, segment)
+      ? (segment as Section)
+      : "overview";
+
+  return (
+    <SidebarProvider
+      open
+      className="site-container block min-h-0 items-start gap-6 pt-7 md:flex lg:gap-8"
+      style={{ "--sidebar-width": "14.5rem" } as React.CSSProperties}
+    >
+      <ServerNavigation guild={guild} section={section} />
+      <div className="min-w-0 flex-1">{children}</div>
+    </SidebarProvider>
+  );
+}

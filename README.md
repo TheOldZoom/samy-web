@@ -1,3 +1,35 @@
-# Samy Web
+# Samy website
 
-start with `bun run dev`
+Next.js website for the [Samy Discord bot](https://github.com/TheOldZoom/samy). The site includes public feature pages, commands, guides, live status, a server showcase, Discord login, server settings, and a message builder.
+
+## Run locally
+
+1. Copy `.env.example` to `.env.local` and fill in the values below.
+2. Run `bun install` and `bun run dev`.
+3. Open `http://localhost:3000`.
+
+Development and production builds download Satoshi directly from Fontshare on first run and serve it locally. The font file stays outside version control under the [Fontshare license](https://www.fontshare.com/licenses/itf-ffl).
+
+| Variable                  | Purpose                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`    | Canonical site URL.                                                                          |
+| `BOT_API_URL`             | Private address of the running Samy bot API.                                                 |
+| `BOT_API_SECRET`          | Shared secret; must equal the bot's `WEBSITE_API_SECRET` and contain at least 24 characters. |
+| `DISCORD_CLIENT_ID`       | Samy's Discord application ID.                                                               |
+| `DISCORD_BOT_PERMISSIONS` | Invite permissions for Samy's current features.                                              |
+| `DISCORD_CLIENT_SECRET`   | Discord OAuth client secret, server side only.                                               |
+| `SESSION_SECRET`          | Random secret of at least 32 characters for encrypted login cookies.                         |
+| `NEXT_PUBLIC_SUPPORT_URL` | Optional approved support server invite.                                                     |
+
+Register `http://localhost:3000/api/auth/callback` for local development and `https://samy.zoomhub.xyz/api/auth/callback` for production in the Discord application OAuth settings. The website uses the `identify` and `guilds` scopes. All dashboard writes pass through the website server and the bot rechecks permissions.
+
+The bot must be running with its website API enabled. Public pages show unavailable states when the bot API is down. The dashboard and publishing require OAuth credentials and the shared API secret.
+
+## Commands and checks
+
+- `bun run sync:commands`: optionally export command metadata from `../samy` (or `SAMY_BOT_SOURCE`) to `src/content/commands.json`.
+- `bun run typecheck`: check TypeScript.
+- `bun run lint`: run ESLint.
+- `bun run build`: create the production build.
+
+The Commands page reads `/api/v1/commands` from the running bot API and revalidates the response every 30 seconds.

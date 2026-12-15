@@ -1,0 +1,203 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Image from "next/image";
+import { DashboardLink } from "./dashboard-link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CircleHelp,
+  RefreshCw,
+  Search,
+  PawPrint,
+  Server,
+} from "lucide-react";
+import { Button } from "./ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Input } from "./ui/input";
+import { Badge } from "./ui/badge";
+import { Alert, AlertDescription } from "./ui/alert";
+import { cn } from "@/lib/utils";
+import type { Installation } from "@/lib/dashboard";
+
+export function DashboardServerPicker({
+  servers,
+}: {
+  servers: Array<{
+    id: string;
+    name: string;
+    icon: string | null;
+    installation: Installation;
+  }>;
+}) {
+  const [query, setQuery] = useState("");
+  const [checking, startTransition] = useTransition();
+  const router = useRouter();
+  const visible = servers.filter((server) =>
+    server.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const unknown = servers.some((server) => server.installation === "unknown");
+
+  return (
+    <main
+      id="workspace-content"
+      className="site-container pb-16 pt-12 outline-none sm:pt-16"
+      tabIndex={-1}
+    >
+      <header className="mb-7 grid gap-2">
+        <h1 className="text-4xl font-bold tracking-[-.055em] sm:text-[48px]">
+          Your servers
+        </h1>
+        <p className="text-muted-foreground">
+          Choose a Discord server where you have Manage Server access.
+        </p>
+      </header>
+      {servers.length ? (
+        <>
+          <div className="mb-5 flex items-center gap-2.5">
+            <label className="relative min-w-0 max-w-md flex-1">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                type="search"
+                aria-label="Search servers"
+                placeholder="Search servers"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="pl-10"
+              />
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={checking}
+              onClick={() => startTransition(() => router.refresh())}
+            >
+              <RefreshCw
+                aria-hidden
+                data-icon="inline-start"
+                className={checking ? "motion-safe:animate-spin" : undefined}
+              />{" "}
+              {checking ? "Checking…" : "Check again"}
+            </Button>
+          </div>
+          {unknown && (
+            <Alert role="status" className="mb-5 border-border">
+              <CircleHelp aria-hidden className="text-warning" />
+              <AlertDescription>
+                Samy couldn’t confirm installation for some servers. Check again
+                in a moment.
+              </AlertDescription>
+            </Alert>
+          )}
+          {(
+            [
+              ["installed", "Samy installed"],
+              ["uninstalled", "Available to invite"],
+              ["unknown", "Installation unconfirmed"],
+            ] as const
+          ).map(([group, label]) => {
+            const entries = visible.filter(
+              ({ installation }) => installation === group,
+            );
+            if (!entries.length) return null;
+            return (
+              <section className="mt-6 grid gap-3" key={group}>
+                <h2 className="text-lg font-semibold">{label}</h2>
+                <ul
+                  className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                  aria-busy={checking}
+                >
+                  {entries.map(({ id, name, icon, installation }) => (
+                    <li
+                      key={id}
+                      data-installation={installation}
+                      className="min-w-0"
+                    >
+                      <Card
+                        className={cn(
+                          "h-full gap-4 border-border py-4 shadow-[var(--panel-shadow)]",
+                          installation === "uninstalled" && "bg-black",
+                        )}
+                      >
+                        <CardHeader
+                          className={cn(
+                            "flex items-center gap-3 px-4",
+                            installation === "uninstalled" && "opacity-65",
+                          )}
+                        >
+                          {icon ? (
+                            <Image
+                              src={`https://cdn.discordapp.com/icons/${id}/${icon}.png?size=96`}
+                              width={44}
+                              height={44}
+                              alt=""
+                              className="size-11 shrink-0 rounded-md object-cover"
+                              unoptimized
+                            />
+                          ) : (
+                            <span className="grid size-11 shrink-0 place-items-center rounded-md border border-border bg-secondary text-muted-foreground">
+                              <Server size={19} aria-hidden />
+                            </span>
+                          )}
+                          <CardTitle className="wrap-anywhere leading-snug">
+                            {name}
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="mt-auto px-4">
+                          {installation === "installed" && (
+                            <Button asChild size="sm">
+                              <DashboardLink
+                                href={`/dashboard/${id}`}
+                                aria-label={`Manage ${name}`}
+                              >
+                                Manage <ArrowRight data-icon="inline-end" />
+                              </DashboardLink>
+                            </Button>
+                          )}
+                          {installation === "uninstalled" && (
+                            <Button asChild size="sm" variant="outline">
+                              <a
+                                href={`/invite?guild=${id}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`Add Samy to ${name} (opens in a new tab)`}
+                              >
+                                Add Samy <ArrowUpRight data-icon="inline-end" />
+                              </a>
+                            </Button>
+                          )}
+                          {installation === "unknown" && (
+                            <Badge variant="outline" className="text-warning">
+                              <CircleHelp aria-hidden /> Status unavailable
+                            </Badge>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+          {!visible.length && (
+            <p className="panel p-5 text-muted-foreground" role="status">
+              No servers match your search.
+            </p>
+          )}
+        </>
+      ) : (
+        <Card className="max-w-lg justify-items-start gap-3 border-dashed border-border px-5 text-muted-foreground">
+          <PawPrint size={22} className="text-primary" aria-hidden />
+          <p>This account has no servers with Manage Server access.</p>
+          <Button asChild variant="outline" size="sm">
+            <a href="/discord">Get help</a>
+          </Button>
+        </Card>
+      )}
+    </main>
+  );
+}

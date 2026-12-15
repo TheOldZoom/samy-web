@@ -1,69 +1,37 @@
-import Link from "next/link";
-import { ArrowLeft, Scale } from "lucide-react";
-import terms from "@/content/legal/terms.json";
-
-type TermSection = {
-  title: string;
-  body: string;
-};
-
-type TermsDoc = {
-  lastUpdated: string;
-  intro: string;
-  sections: TermSection[];
-};
-
-export default function TermsPage() {
-  const doc = terms as TermsDoc;
-
+import { PageIntro } from "@/components/page-intro";
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Terms" };
+export default function Terms() {
   return (
-    <main className="relative min-h-[calc(100vh-4rem)]">
-      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-[120px]" />
-      </div>
-
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="mb-10 flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-border-subtle/60 bg-bg-card/40 text-accent backdrop-blur-sm">
-            <Scale className="h-6 w-6" />
-          </div>
-
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
-              Terms of Service
-            </h1>
-
-            <p className="mt-1.5 text-sm text-text-secondary">
-              Last updated: {doc.lastUpdated}
-            </p>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border-subtle/60 bg-bg-card/60 p-6 text-left backdrop-blur-xl sm:p-8">
-          <div className="prose prose-invert max-w-none space-y-6 text-sm leading-7 text-text-secondary">
-            <p>{doc.intro}</p>
-
-            {doc.sections.map((section) => (
-              <section key={section.title}>
-                <h2 className="text-base font-semibold tracking-tight text-text-primary">
-                  {section.title}
-                </h2>
-                <p>{section.body}</p>
-              </section>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-6 flex justify-center">
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-border-hover bg-bg-card/50 px-6 py-3 text-sm font-medium text-text-primary transition-all hover:bg-bg-elevated"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            back home
-          </Link>
-        </div>
-      </div>
+    <main className="site-container reading-page pb-14">
+      <PageIntro title="Terms of use">
+        Using Samy responsibly in your Discord community.
+      </PageIntro>
+      <article className="panel grid gap-3 px-4 py-5 text-base leading-relaxed text-muted-foreground sm:px-7 sm:py-7 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:text-foreground [&_h2:first-child]:mt-0">
+        <h2>Use of Samy</h2>
+        <p>
+          Use Samy in accordance with Discord&apos;s rules and applicable law.
+          Server administrators are responsible for the settings and moderation
+          actions they choose.
+        </p>
+        <h2>Messages you publish</h2>
+        <p>
+          You are responsible for text, embeds, links, and other content you
+          publish through the bot or website builder. Samy may reject invalid
+          content or actions it lacks permission to perform.
+        </p>
+        <h2>Availability</h2>
+        <p>
+          Samy is under active development. Features can change or become
+          temporarily unavailable. The status page reports current service
+          health but does not guarantee uninterrupted service.
+        </p>
+        <h2>Open-source license</h2>
+        <p>
+          The bot source is licensed under AGPL-3.0. Review the repository for
+          the full license and contribution terms.
+        </p>
+      </article>
     </main>
   );
 }

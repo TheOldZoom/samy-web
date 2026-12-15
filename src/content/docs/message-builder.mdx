@@ -1,0 +1,30 @@
+---
+title: Message builder
+description: Compose, preview, copy, and publish messages.
+---
+
+The [builder](/builder) lets you compose a message visually or write a Samy script directly.
+
+Choose a starter template for a welcome, announcement, quick note, or Components V2 card. Templates are starting points; every field can be changed.
+
+## Choose a format
+
+- **Text** is a plain Discord message.
+- **Embed** supports a title, description, author, accent color, image, thumbnail, fields, footer, and a link button.
+- **Components V2** lets you build one or more colored containers from ordered text, divider, section, media gallery, and link button blocks. A section supports up to three text blocks alongside a thumbnail or a link button.
+
+## Build a Components V2 message
+
+Choose an announcement, welcome, gallery, or link card example to start. Add blocks in the order people should see them, then use the arrow buttons to rearrange them. Each container can have its own accent color. In a section, add, reorder, or remove text blocks. Thumbnail accessories support alt text and a spoiler setting. Link buttons can be disabled. Use a media gallery for full-size images. The [scripting guide](/docs/scripting) explains the generated syntax.
+
+## Paste or edit a script
+
+Select **Script** in the editor and paste or write Samy syntax. The same preview, validation, copy, and publishing controls use the script you enter. Switch to **Visual** to edit supported scripts as text, an embed, or Components V2. Visual edits update the script. Features such as multiple embeds and auto-delete are edited in **Script** mode.
+
+## Preview and validate
+
+The Discord-style preview changes as you edit. On a phone, use the **Edit message** and **Preview & share** switch at the bottom to move between the editor and preview. The generated script appears in **Script & publishing** and updates as you edit. Samy checks each draft automatically and displays any compiler errors there. Publishing is available once the current script passes validation.
+
+## Copy or publish
+
+Select **Copy script** to use the result with `/builder`. To publish from the site, sign in, choose a server you manage and a text channel, then select **Publish message**. Samy checks your permission, channel access, and script again before sending. Each server can publish one message every five seconds through the website. Automatic mentions are disabled for website publishing.

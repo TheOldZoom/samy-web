@@ -1,0 +1,67 @@
+import { requestOrigin } from "@/lib/request-origin";
+import { NextRequest, NextResponse } from "next/server";
+import { getSession } from "@/lib/auth";
+import { botPrivate } from "@/lib/bot";
+
+const privateHeaders = { "Cache-Control": "private, no-store" };
+
+function dashboardError(message: string, status: number) {
+  return NextResponse.json(
+    { error: { message } },
+    { status, headers: privateHeaders },
+  );
+}
+
+async function handler(
+  request: NextRequest,
+  { params }: { params: Promise<{ path: string[] }> },
+) {
+  const session = await getSession();
+  if (!session) return dashboardError("Sign in with Discord to continue", 401);
+  if (
+    request.method !== "GET" &&
+    request.headers.get("origin") !== requestOrigin(request)
+  )
+    return dashboardError("Invalid request origin", 403);
+
+  const { path } = await params;
+  const [collection, guildId, resource] = path;
+  if (
+    collection !== "guilds" ||
+    !/^\d{15,22}$/.test(guildId ?? "") ||
+    path.length < 2 ||
+    path.length > 3 ||
+    (path.length === 3 &&
+      !["settings", "messages", "preview"].includes(resource))
+  )
+    return dashboardError("Unknown dashboard route", 404);
+  const method =
+    resource === "settings"
+      ? "PUT"
+      : resource === "messages" || resource === "preview"
+        ? "POST"
+        : "GET";
+  if (request.method !== method)
+    return dashboardError("Method not allowed", 405);
+
+  let body: string | undefined;
+  if (method !== "GET") {
+    body = await request.text();
+    if (body.length > 100_000) return dashboardError("Request too large", 413);
+  }
+  const result = await botPrivate(path.join("/"), {
+    method,
+    body,
+    headers: { "X-Samy-User-Id": session.user.id },
+  });
+  const headers = new Headers(privateHeaders);
+  if (result.retryAfter) headers.set("Retry-After", result.retryAfter);
+  return NextResponse.json(result.body, {
+    status: result.status,
+    headers,
+  });
+}
+
+export const GET = handler;
+export const POST = handler;
+export const PUT = handler;
