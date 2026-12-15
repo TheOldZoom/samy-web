@@ -5,7 +5,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* The browser needs a font-face declaration for the self-hosted variable font. */
 @font-face {
   font-family: Satoshi;
   src: url("/fonts/satoshi-variable.woff2") format("woff2");
@@ -203,15 +202,11 @@
   @apply text-foreground underline decoration-white/35 underline-offset-4 hover:decoration-white;
 }
 
-/* A single-copy marquee needs a travel distance supplied by its measured track. */
-@theme {
-  --animate-marquee: marquee var(--marquee-duration) linear infinite;
-  @keyframes marquee {
-    from {
-      transform: translateX(calc(var(--marquee-distance) - 242px));
-    }
-    to {
-      transform: translateX(-242px);
-    }
+@keyframes community-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--marquee-distance));
   }
 }

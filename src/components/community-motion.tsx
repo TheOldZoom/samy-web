@@ -9,8 +9,6 @@ import {
 } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
 import NumberFlow from "@number-flow/react";
-import { Pause, Play } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function CountUp({ value }: { value: number }) {
@@ -44,7 +42,8 @@ export function CountUp({ value }: { value: number }) {
 }
 
 const itemWidth = 242;
-const gap = 22;
+const itemGap = 22;
+const itemStep = itemWidth + itemGap;
 
 export function CommunityMarquee({
   items,
@@ -52,10 +51,7 @@ export function CommunityMarquee({
   items: Array<{ id: string; content: ReactNode }>;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
-  const visible = useInView(viewport);
-  const reduced = useReducedMotion();
   const [width, setWidth] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const element = viewport.current;
@@ -67,65 +63,48 @@ export function CommunityMarquee({
     return () => observer.disconnect();
   }, []);
 
-  const period = items.length * (itemWidth + gap);
-  // Each entry wraps only after it is fully beyond an edge, so it is rendered once.
-  const marquee =
-    !reduced && items.length >= 3 && width > 0 && period >= width + itemWidth;
-  const seconds = period / 34;
+  const copiesPerLoop =
+    items.length && width > 0
+      ? Math.max(1, Math.ceil(width / (items.length * itemStep)))
+      : 1;
+  const loopItems = Array.from({ length: copiesPerLoop }, () => items).flat();
+  const period = loopItems.length * itemStep;
+  const marquee = items.length > 0 && width > 0;
+  const seconds = period / 36;
+  const renderedItems = marquee ? [...loopItems, ...loopItems] : items;
 
   return (
-    <div className="group relative" data-paused={paused || !visible}>
+    <div className="relative">
       <div
         ref={viewport}
         className={cn(
-          "relative",
+          "relative overflow-x-auto",
           marquee &&
-            "overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]",
+            "overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]",
         )}
       >
         <ul
-          className={cn(
-            "relative min-h-16",
-            !marquee &&
-              "flex flex-wrap items-center justify-center gap-x-7 gap-y-4 py-1",
-          )}
+          className="flex min-h-16 w-max gap-[22px] py-1"
+          style={
+            marquee
+              ? ({
+                  "--marquee-distance": `-${period}px`,
+                  animation: `community-marquee ${seconds}s linear infinite`,
+                } as CSSProperties)
+              : undefined
+          }
         >
-          {items.map(({ id, content }, index) => (
+          {renderedItems.map(({ id, content }, index) => (
             <li
-              key={id}
-              style={
-                marquee
-                  ? ({
-                      "--marquee-duration": `${seconds}s`,
-                      "--marquee-distance": `${period}px`,
-                      animationDelay: `-${(index * seconds) / items.length}s`,
-                    } as CSSProperties)
-                  : undefined
-              }
-              className={cn(
-                "flex min-h-16 min-w-0 items-center gap-3.5",
-                marquee
-                  ? "absolute left-0 top-0 w-[242px] animate-marquee [animation-play-state:running] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] group-data-[paused=true]:[animation-play-state:paused]"
-                  : "max-w-72 motion-safe:animate-float group-data-[paused=true]:[animation-play-state:paused]",
-              )}
+              key={`${id}-${index}`}
+              aria-hidden={marquee && index >= items.length ? true : undefined}
+              className="flex min-h-16 w-[242px] shrink-0 items-center gap-3.5"
             >
               {content}
             </li>
           ))}
         </ul>
       </div>
-      {marquee && (
-        <Button
-          type="button"
-          size="icon-xs"
-          variant="ghost"
-          className="absolute -right-1 -top-6"
-          aria-label={paused ? "Play server marquee" : "Pause server marquee"}
-          onClick={() => setPaused(!paused)}
-        >
-          {paused ? <Play /> : <Pause />}
-        </Button>
-      )}
     </div>
   );
 }

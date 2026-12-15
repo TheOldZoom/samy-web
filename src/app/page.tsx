@@ -43,7 +43,14 @@ async function HomeCommunities() {
     ...new Map(
       (servers?.data ?? []).map((server) => [server.id, server]),
     ).values(),
-  ];
+  ]
+    .sort(
+      (a, b) =>
+        b.memberCount - a.memberCount ||
+        a.name.localeCompare(b.name) ||
+        a.id.localeCompare(b.id),
+    )
+    .slice(0, 20);
 
   if (!stats && !communities.length) return null;
 
