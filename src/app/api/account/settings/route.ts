@@ -33,22 +33,31 @@ export async function PUT(request: NextRequest) {
       { status: 400, headers: privateHeaders },
     );
   }
+  const body =
+    payload && typeof payload === "object"
+      ? (payload as Record<string, unknown>)
+      : {};
+  const changes = Object.fromEntries(
+    ["timezone", "translateLanguage"]
+      .filter((key) => key in body)
+      .map((key) => [key, body[key]]),
+  );
   if (
-    !payload ||
-    typeof payload !== "object" ||
-    !("timezone" in payload) ||
-    (payload.timezone !== null &&
-      (typeof payload.timezone !== "string" || payload.timezone.length > 100))
+    !Object.keys(changes).length ||
+    Object.values(changes).some(
+      (value) =>
+        value !== null && (typeof value !== "string" || value.length > 100),
+    )
   )
     return NextResponse.json(
-      { error: { message: "Choose a timezone or clear the saved timezone" } },
+      { error: { message: "Invalid account settings" } },
       { status: 400, headers: privateHeaders },
     );
 
   const result = await botPrivate("users/settings", {
     method: "PUT",
     body: JSON.stringify({
-      timezone: payload.timezone,
+      ...changes,
       username: session.user.username,
       avatar: session.user.avatar,
     }),

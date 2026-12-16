@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { DashboardNotice } from "@/components/dashboard-shell";
 import { DiscordAvatar } from "@/components/discord-avatar";
-import { AccountTimezoneSettings } from "@/components/account-timezone-settings";
+import { AccountPreferences } from "@/components/account-preferences";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -33,22 +33,15 @@ export default async function AccountSettings() {
   }
 
   const { user } = auth.session;
-  const timezoneResult = await botPrivate<{
-    data: {
-      timezone: string | null;
-      timeZones: Array<{ id: string; label: string }>;
-    };
+  const result = await botPrivate<{
+    data: React.ComponentProps<typeof AccountPreferences>["settings"];
   }>("users/settings", {
     headers: { "X-Samy-User-Id": user.id },
   });
-  const timezoneSettings =
-    timezoneResult.status === 200 && "data" in timezoneResult.body
-      ? timezoneResult.body.data
-      : null;
-  const timezoneError =
-    "error" in timezoneResult.body
-      ? timezoneResult.body.error.message
-      : undefined;
+  const settings =
+    result.status === 200 && "data" in result.body ? result.body.data : null;
+  const settingsError =
+    "error" in result.body ? result.body.error.message : undefined;
   return (
     <main
       id="workspace-content"
@@ -79,10 +72,7 @@ export default async function AccountSettings() {
           </Button>
         </CardContent>
       </Card>
-      <AccountTimezoneSettings
-        settings={timezoneSettings}
-        error={timezoneError}
-      />
+      <AccountPreferences settings={settings} error={settingsError} />
     </main>
   );
 }
