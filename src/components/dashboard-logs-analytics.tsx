@@ -132,6 +132,11 @@ export function DashboardLogs({
       <DashboardLogsLoading />
     );
   const dirty = JSON.stringify(draft) !== JSON.stringify(settings);
+  const hasLogSelections =
+    Boolean(draft.defaultChannelId) ||
+    draft.ignoredChannelIds.length > 0 ||
+    draft.ignoredRoleIds.length > 0 ||
+    Object.values(draft.categories).some((category) => category.channelId);
   const setupAvailable =
     !draft.defaultChannelId &&
     !draft.botsEnabled &&
@@ -254,6 +259,39 @@ export function DashboardLogs({
             </Button>
           </Card>
         )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            Clear the selected log channels and exclusions.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={busy || setupBusy || !hasLogSelections}
+            onClick={() =>
+              setDraft((current) =>
+                current
+                  ? {
+                      ...current,
+                      defaultChannelId: null,
+                      ignoredChannelIds: [],
+                      ignoredRoleIds: [],
+                      categories: Object.fromEntries(
+                        Object.entries(current.categories).map(
+                          ([category, value]) => [
+                            category,
+                            { ...value, channelId: null },
+                          ],
+                        ),
+                      ),
+                    }
+                  : current,
+              )
+            }
+          >
+            Clear all selections
+          </Button>
+        </div>
         <Card className="grid gap-4 p-4">
           <FieldGroup>
             <Field>

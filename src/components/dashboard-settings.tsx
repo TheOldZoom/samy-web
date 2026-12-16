@@ -642,6 +642,12 @@ export function LockdownSettings({
         })),
   );
   const dirty = pendingChanges.length > 0;
+  const hasTargets = (["channel", "category", "role"] as const).some(
+    (kind) =>
+      [...new Set([...current[kind], ...Object.keys(changes[kind])])].some(
+        (id) => changes[kind][id] ?? current[kind].includes(id),
+      ),
+  );
   const blockedChannels =
     data.lockdownChannels?.filter(
       (channel) =>
@@ -832,6 +838,47 @@ export function LockdownSettings({
           lockdown.
         </p>
       )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          Clear all configured channel, category, and role targets.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={busy || !data.isAdmin || !hasTargets}
+          onClick={() =>
+            setChanges((currentChanges) => ({
+              channel: Object.fromEntries(
+                [
+                  ...new Set([
+                    ...current.channel,
+                    ...Object.keys(currentChanges.channel),
+                  ]),
+                ].map((id) => [id, false]),
+              ),
+              category: Object.fromEntries(
+                [
+                  ...new Set([
+                    ...current.category,
+                    ...Object.keys(currentChanges.category),
+                  ]),
+                ].map((id) => [id, false]),
+              ),
+              role: Object.fromEntries(
+                [
+                  ...new Set([
+                    ...current.role,
+                    ...Object.keys(currentChanges.role),
+                  ]),
+                ].map((id) => [id, false]),
+              ),
+            }))
+          }
+        >
+          Clear all targets
+        </Button>
+      </div>
       <div className="grid min-w-0 items-start gap-3 lg:grid-cols-2">
         {(["channel", "category", "role"] as const).map((kind) => (
           <Targets
