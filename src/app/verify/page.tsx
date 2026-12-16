@@ -81,9 +81,9 @@ export default async function VerifyPage({
                 Verify your membership
               </h1>
               <p className="max-w-prose text-sm leading-6 text-muted-foreground sm:text-base">
-                Complete the security check, then sign in to Discord with the
-                account that requested this link. This will not sign you in to
-                the Samy dashboard.
+                Complete the security check with the Discord account that
+                requested this link. If you’re not signed in with it, we’ll ask
+                Discord to confirm it’s you.
               </p>
             </div>
             <div

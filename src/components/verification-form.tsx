@@ -156,7 +156,7 @@ export function VerificationForm({
             disabled={!turnstileToken || busy}
             onClick={() => void beginVerification()}
           >
-            {busy ? "Starting verification…" : "Continue with Discord"}
+            {busy ? "Verifying…" : "Verify"}
           </Button>
           {error && (
             <Alert variant="destructive">

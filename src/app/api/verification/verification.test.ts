@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { POST } from "./start/route";
 import { GET } from "./callback/route";
 import { sealVerificationState } from "@/lib/verification";
+import { sealSession } from "@/lib/auth";
 
 const originalEnv = {
   BOT_API_URL: process.env.BOT_API_URL,
@@ -121,6 +122,41 @@ describe("website verification flow", () => {
     assert.match(cookie, /Path=\/api\/verification/);
     assert.doesNotMatch(cookie, new RegExp(token));
   });
+
+  for (const [sessionId, skips] of [
+    ["234567890123456789", true],
+    ["345678901234567890", false],
+  ] as const) {
+    test(`${skips ? "skips" : "keeps"} OAuth for a ${skips ? "matching" : "different"} signed-in account`, async () => {
+      configure();
+      mockFetch(async (input) => {
+        const url = String(input);
+        if (url.includes("/verification/inspect"))
+          return Response.json({ data: { userId: "234567890123456789" } });
+        if (url.includes("/verification/complete"))
+          return Response.json({ data: { verified: true } });
+        return Response.json({
+          success: true,
+          hostname: "samy.test",
+          action: "member_verification",
+        });
+      });
+      const session = await sealSession({
+        user: { id: sessionId, username: "zoom", avatar: null },
+        accessToken: "access",
+        expiresAt: Date.now() + 60_000,
+      });
+      const request = verificationRequest({
+        token: "x".repeat(43),
+        turnstileToken: "valid-challenge",
+      });
+      request.cookies.set("samy_session", session);
+      const body = (await (await POST(request)).json()) as {
+        authorizationUrl: string;
+      };
+      assert.equal(body.authorizationUrl === "/verify?result=success", skips);
+    });
+  }
 
   test("rejects a Discord identity that does not match the token owner", async () => {
     configure();

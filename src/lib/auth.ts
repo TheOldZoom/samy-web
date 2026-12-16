@@ -20,6 +20,20 @@ export async function sealSession(session: Session) {
     .setExpirationTime(Math.floor(session.expiresAt / 1000))
     .encrypt(key());
 }
+export async function openSession(token: string): Promise<Session | null> {
+  try {
+    const { payload } = await jwtDecrypt(token, key());
+    if (
+      typeof payload.accessToken !== "string" ||
+      typeof payload.expiresAt !== "number" ||
+      !payload.user
+    )
+      return null;
+    return payload as unknown as Session;
+  } catch {
+    return null;
+  }
+}
 export async function readSession(): Promise<
   | { status: "signed-in"; session: Session }
   | { status: "signed-out" | "expired" }
@@ -27,14 +41,8 @@ export async function readSession(): Promise<
   try {
     const token = (await cookies()).get("samy_session")?.value;
     if (!token) return { status: "signed-out" };
-    const { payload } = await jwtDecrypt(token, key());
-    if (
-      typeof payload.accessToken !== "string" ||
-      typeof payload.expiresAt !== "number" ||
-      !payload.user
-    )
-      return { status: "expired" };
-    return { status: "signed-in", session: payload as unknown as Session };
+    const session = await openSession(token);
+    return session ? { status: "signed-in", session } : { status: "expired" };
   } catch {
     return { status: "expired" };
   }

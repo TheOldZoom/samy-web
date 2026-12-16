@@ -1,7 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requestOrigin } from "@/lib/request-origin";
-import { sealVerificationState } from "@/lib/verification";
+import {
+  completeVerification,
+  sealVerificationState,
+} from "@/lib/verification";
+import { openSession } from "@/lib/auth";
 import { botPrivate } from "@/lib/bot";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
@@ -107,6 +111,18 @@ export async function POST(request: NextRequest) {
       "Cloudflare security check was issued for another site",
       400,
     );
+
+  // Already signed in as the account that asked for this link: skip OAuth.
+  // The client just navigates to whatever URL comes back.
+  const cookie = request.cookies.get("samy_session")?.value;
+  const session = cookie ? await openSession(cookie) : null;
+  if (session && session.user.id === inspected.body.data.userId) {
+    const result = await completeVerification(token, session.user.id);
+    return NextResponse.json(
+      { authorizationUrl: `/verify?result=${result}` },
+      { headers: privateHeaders },
+    );
+  }
 
   const state = randomBytes(32).toString("hex");
   const sealed = await sealVerificationState({ token, state });

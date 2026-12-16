@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { EncryptJWT, jwtDecrypt } from "jose";
+import { botPrivate } from "./bot";
 
 export type VerificationState = {
   token: string;
@@ -33,4 +34,15 @@ export async function readVerificationState(
   } catch {
     return null;
   }
+}
+
+export async function completeVerification(token: string, userId: string) {
+  const completed = await botPrivate<{ data: { verified: boolean } }>(
+    "verification/complete",
+    { method: "POST", body: JSON.stringify({ token, userId }) },
+  );
+  if (completed.status === 200 && "data" in completed.body) return "success";
+  if (completed.status === 403) return "account";
+  if (completed.status === 410 || completed.status === 409) return "expired";
+  return "service";
 }
