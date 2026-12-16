@@ -11,6 +11,8 @@ type Turnstile = {
     options: {
       sitekey: string;
       action: string;
+      theme: "dark";
+      size: "flexible";
       callback: (token: string) => void;
       "expired-callback": () => void;
       "error-callback": () => void;
@@ -55,6 +57,8 @@ export function VerificationForm({
       widgetId.current = window.turnstile.render(widgetElement.current, {
         sitekey: siteKey,
         action: "member_verification",
+        theme: "dark",
+        size: "flexible",
         callback: setTurnstileToken,
         "expired-callback": () => setTurnstileToken(""),
         "error-callback": () => {
@@ -134,20 +138,20 @@ export function VerificationForm({
         </Alert>
       ) : (
         <>
-          <div className="relative min-h-16 w-[300px] max-w-full">
+          <div className="relative min-h-[65px] w-full">
             <div
               ref={widgetElement}
               aria-label="Cloudflare security challenge"
               className={
                 widgetLoading
-                  ? "invisible h-16 w-[300px] max-w-full"
-                  : "min-h-16 w-[300px] max-w-full"
+                  ? "invisible h-[65px] w-full"
+                  : "min-h-[65px] w-full"
               }
             />
             {widgetLoading && (
               <Skeleton
                 aria-hidden="true"
-                className="absolute inset-0 h-16 w-[300px] max-w-full"
+                className="absolute inset-0 h-[65px] w-full"
               />
             )}
           </div>

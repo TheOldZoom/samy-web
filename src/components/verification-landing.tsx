@@ -64,7 +64,11 @@ export function VerificationLanding({ siteKey }: { siteKey: string }) {
 
   if (link.status === "loading")
     return (
-      <div aria-busy="true" className="grid gap-3" role="status">
+      <div
+        aria-busy="true"
+        className="grid justify-items-center gap-3"
+        role="status"
+      >
         <span className="sr-only">Checking your verification link</span>
         <Skeleton className="h-4 w-42 max-w-full" />
         <Skeleton className="h-3 w-64 max-w-full" />
@@ -78,13 +82,16 @@ export function VerificationLanding({ siteKey }: { siteKey: string }) {
     );
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border py-3 text-sm">
-        <span className="text-muted-foreground">Verification link expires</span>
-        <time className="font-medium" dateTime={link.expiresAt}>
-          {new Date(link.expiresAt).toLocaleString()}
-        </time>
-      </div>
       <VerificationForm token={link.token} siteKey={siteKey} />
+      <p className="text-xs text-muted-foreground">
+        Link expires at{" "}
+        <time dateTime={link.expiresAt}>
+          {new Date(link.expiresAt).toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+          })}
+        </time>
+      </p>
     </div>
   );
 }
