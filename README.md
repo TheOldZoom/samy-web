@@ -1,41 +1,89 @@
-# Samy website
+<div align="center">
 
-Next.js website for the [Samy Discord bot](https://github.com/TheOldZoom/samy). The site includes public feature pages, commands, guides, live status, a server showcase, Discord login, server settings, and a message builder.
+# Samy Website
 
-## Run locally
+**The home for Samy's Discord bot.**
 
-1. Copy `.env.example` to `.env.local` and fill in the values below.
-2. Run `bun install` and `bun run dev`.
-3. Open `http://localhost:3000`.
+Explore commands and guides, browse server listings, manage your server, and build messages.
 
-Development and production builds download Satoshi directly from Fontshare on first run and serve it locally. The font file stays outside version control under the [Fontshare license](https://www.fontshare.com/licenses/itf-ffl).
+[![Website](https://img.shields.io/badge/Website-samy.zoomhub.xyz-000000?logo=googlechrome&logoColor=white)](https://samy.zoomhub.xyz/)
+[![Add to Discord](https://img.shields.io/badge/Add%20to%20Discord-5865F2?logo=discord&logoColor=white)](https://samy.zoomhub.xyz/invite)
+[![Bot source](https://img.shields.io/badge/Bot%20source-GitHub-181717?logo=github&logoColor=white)](https://github.com/TheOldZoom/samy)
 
-| Variable                         | Purpose                                                                                                          |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`           | Canonical site URL.                                                                                              |
-| `BOT_API_URL`                    | Private address of the running Samy bot API.                                                                     |
-| `BOT_API_SECRET`                 | Required for verification and Discord OAuth; must match `WEBSITE_API_SECRET` and contain at least 24 characters. |
-| `DISCORD_CLIENT_ID`              | Samy's Discord application ID.                                                                                   |
-| `DISCORD_BOT_PERMISSIONS`        | Invite permissions for Samy's current features.                                                                  |
-| `SESSION_SECRET`                 | Random secret of at least 32 characters for encrypted login cookies.                                             |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key used by the verification page.                                                     |
-| `TURNSTILE_SECRET_KEY`           | Server-only Cloudflare Turnstile secret used for Siteverify.                                                     |
-| `NEXT_PUBLIC_SUPPORT_URL`        | Optional approved support server invite.                                                                         |
+[Visit the website](https://samy.zoomhub.xyz/) · [Documentation](https://samy.zoomhub.xyz/docs) · [Support Server](https://samy.zoomhub.xyz/discord)
 
-Register `http://localhost:3000/api/auth/callback` and `http://localhost:3000/api/verification/callback` for local development, and the matching `https://samy.zoomhub.xyz` callback URLs for production in the Discord application OAuth settings. Dashboard login uses the `identify` and `guilds` scopes; verification uses `identify` only and does not create a dashboard session. Discord REST requests—including OAuth exchange, identity lookup, and server listing—run through the bot API. Configure `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` on the bot; only the application ID is needed on the website for browser redirects. All dashboard writes pass through the website server and the bot rechecks permissions.
+</div>
 
-Configure a Cloudflare Turnstile widget for the website host and set its site key and secret above. Turnstile and Discord identity confirmation are mandatory for website verification. Server administrators can configure verification, its role, private alert channel, and risk checks in `/config verification` or the server dashboard. Choose a panel channel, then use **Send verification message** to post a standalone Verify button. Saving settings does not post it, and it is not part of join or welcome messages. Members receive their one-time website link privately after clicking it. Elevated-risk checks flag staff for review without denying role assignment.
+---
 
-Generate a random API secret of at least 24 characters (for example, `openssl rand -hex 32`) and set the same value as `BOT_API_SECRET` on the website and `WEBSITE_API_SECRET` on the bot. Discord OAuth and verification endpoints require this secret. Other private API requests can be unauthenticated if it is unset, so keep the bot API bound to loopback or a trusted private network. Keep secrets server-side; never expose them through a `NEXT_PUBLIC_` variable.
+## About
 
-The bot must be running with its website API enabled. Public pages show unavailable states when the bot API is down. The dashboard and publishing require OAuth credentials.
+The Samy website is the companion site for [Samy](https://github.com/TheOldZoom/samy), an open-source Discord bot. It brings the bot's commands, documentation, server showcase, verification flow, and server dashboard together in one place.
 
-## Commands and checks
+## Features
 
-- `bun run sync:commands`: optionally export command metadata from `../samy` (or `SAMY_BOT_SOURCE`) to `src/content/commands.json`.
-- `bun run typecheck`: check TypeScript.
-- `bun run lint`: run ESLint.
-- `bun run test`: run verification-flow tests.
-- `bun run build`: create the production build.
+- **Command directory** - browse Samy's available commands and options
+- **Documentation** - guides for moderation, utilities, social features, and more
+- **Server dashboard** - manage configuration, messages, verification, logs, analytics, and showcase settings
+- **Server showcase** - discover and list communities
+- **Message Builder** - create and preview messages, embeds, and Components V2
+- **Website verification** - verify Discord users with Turnstile and Discord identity confirmation
+- **Live status** - view bot and shard availability
 
-The Commands page reads `/api/v1/commands` from the running bot API and revalidates the response every 30 seconds.
+## Tech Stack
+
+The website is built with:
+
+- **[TypeScript](https://www.typescriptlang.org/)** - language
+- **[Bun](https://bun.sh/)** - package manager and runtime
+- **[Next.js](https://nextjs.org/)** - web framework
+- **[React](https://react.dev/)** - UI library
+- **[Tailwind CSS](https://tailwindcss.com/)** - styling
+
+## Status
+
+> The website is under active development. Features and interfaces may change.
+
+- **Website:** [samy.zoomhub.xyz](https://samy.zoomhub.xyz/)
+- **Bot source:** [TheOldZoom/samy](https://github.com/TheOldZoom/samy)
+- **Support:** [Samy Support Server](https://samy.zoomhub.xyz/discord)
+- **Suggestions:** have an idea or found a bug? [Open an issue](https://github.com/TheOldZoom/samy/issues)
+
+## Getting Started
+
+You will need [Bun](https://bun.sh/) and access to a running Samy bot API for bot-backed features.
+
+```bash
+git clone https://github.com/TheOldZoom/samy-web.git
+cd samy-web
+bun install
+cp .env.example .env.local
+```
+
+Set the required values in `.env.local`, then start the development server:
+
+```bash
+bun run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). The development and production commands prepare the Satoshi font on first run; the font is downloaded from Fontshare and kept out of version control. See the [Fontshare license](https://www.fontshare.com/licenses/itf-ffl).
+
+## Commands and Documentation
+
+The website reads the command directory from `/api/v1/commands` on the running bot API and revalidates it every 30 seconds. To export command metadata locally:
+
+```bash
+bun run sync:commands
+```
+
+The script reads from `../samy` by default; set `SAMY_BOT_SOURCE` to use another bot source directory.
+
+The documentation source is in [`src/content/docs`](src/content/docs). The website API is maintained by the [Samy bot repository](https://github.com/TheOldZoom/samy).
+
+## Contributing
+
+Bug fixes, features, documentation updates, and suggestions are welcome.
+
+Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) before contributing. It covers the development workflow, project structure, checks, and pull requests.
+
+For questions or help, visit the [Samy Support Server](https://samy.zoomhub.xyz/discord).
