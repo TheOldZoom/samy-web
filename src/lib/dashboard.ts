@@ -2,6 +2,7 @@ import {
   ClipboardList,
   LayoutGrid,
   LockKeyhole,
+  Mail,
   MessageSquare,
   Settings2,
   Shield,
@@ -10,59 +11,83 @@ import {
   ScrollText,
   TicketCheck,
 } from "lucide-react";
+import type { ConfiguredInvokeMessage } from "./invoke-messages";
 
 export const sections = {
   overview: {
     label: "Overview",
     icon: LayoutGrid,
     detail: "See how Samy is set up in this server.",
+    category: "general",
   },
   logs: {
     label: "Server logs",
     icon: ScrollText,
     detail: "Choose where Samy posts server activity.",
+    category: "activity",
   },
   invites: {
     label: "Invites",
     icon: TicketCheck,
     detail: "Review invite usage and leaderboard.",
+    category: "activity",
   },
   general: {
     label: "General",
     icon: Settings2,
     detail: "Control link previews for your server.",
+    category: "general",
   },
   showcase: {
     label: "Showcase",
     icon: Store,
     detail: "Manage how your server appears in the public directory.",
+    category: "community",
   },
   "welcome-leave": {
     label: "Welcome & Leave",
     icon: MessageSquare,
     detail: "Configure messages for when members join or leave.",
+    category: "community",
+  },
+  invoke: {
+    label: "Invoke messages",
+    icon: Mail,
+    detail: "Customize punishment DMs, command replies, and jail notices.",
+    category: "moderation",
   },
   moderation: {
     label: "Moderation",
     icon: Shield,
     detail: "Set up the roles and channel Samy uses for moderation.",
+    category: "moderation",
   },
   verification: {
     label: "Verification",
     icon: ShieldCheck,
     detail: "Set up member verification and choose when to alert moderators.",
+    category: "moderation",
   },
   cases: {
     label: "Moderation records",
     icon: ClipboardList,
     detail: "Review cases, warnings, and private member notes.",
+    category: "moderation",
   },
   lockdown: {
     label: "Lockdown",
     icon: LockKeyhole,
     detail: "Choose the channels and roles affected by the lockdown command.",
+    category: "moderation",
   },
 };
+
+export const sectionCategories = {
+  general: { label: "General", order: 1 },
+  activity: { label: "Activity", order: 2 },
+  community: { label: "Community", order: 3 },
+  moderation: { label: "Moderation", order: 4 },
+} as const;
 
 export type Section = keyof typeof sections;
 export type EditorSection = Exclude<Section, "cases">;
@@ -105,6 +130,7 @@ export type GuildData = {
     };
     welcome: ConfiguredMessage[];
     leave: ConfiguredMessage[];
+    invoke: ConfiguredInvokeMessage[];
     moderation: {
       imageMuteRoleId: string | null;
       reactionMuteRoleId: string | null;

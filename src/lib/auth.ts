@@ -93,7 +93,7 @@ export async function getGuilds(session: Session) {
 
 export function dashboardReturnTo(value: string | null | undefined) {
   return value &&
-    /^\/dashboard(?:\/(?:settings|\d{15,22}(?:\/(?:general|showcase|welcome-leave|moderation|cases|lockdown))?))?$/.test(
+    /^\/dashboard(?:\/(?:settings|\d{15,22}(?:\/(?:general|showcase|welcome-leave|invoke|moderation|verification|cases|lockdown|logs|invites))?))?$/.test(
       value,
     )
     ? value

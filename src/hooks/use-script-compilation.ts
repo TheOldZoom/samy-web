@@ -7,6 +7,7 @@ type Compilation<T> = {
   url: string;
   script: string;
   attempt: number;
+  contextKey: string;
   preview?: T;
   error?: string;
   invalid?: boolean;
@@ -18,20 +19,23 @@ export function useScriptCompilation<T>(
   url: string,
   script: string,
   attempt = 0,
+  context?: Record<string, unknown>,
 ) {
   const [result, setResult] = useState<Compilation<T>>();
+  const contextKey = context ? JSON.stringify(context) : "";
+  const body = JSON.stringify({ script, ...(context ?? {}) });
 
   useEffect(() => {
     if (!script.trim() || script.length > maxScriptLength) return;
     const controller = new AbortController();
-    const request = { url, script, attempt };
+    const request = { url, script, attempt, contextKey };
     const delay = window.setTimeout(async () => {
       try {
         const response = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: controller.signal,
-          body: JSON.stringify({ script }),
+          body,
         });
         const result = await response.json();
         if (controller.signal.aborted) return;
@@ -53,11 +57,12 @@ export function useScriptCompilation<T>(
       clearTimeout(delay);
       controller.abort();
     };
-  }, [url, script, attempt]);
+  }, [url, script, attempt, contextKey, body]);
 
   return result?.url === url &&
     result.script === script &&
-    result.attempt === attempt
+    result.attempt === attempt &&
+    result.contextKey === contextKey
     ? result
     : undefined;
 }

@@ -36,6 +36,8 @@ async function handler(
         "settings",
         "messages",
         "preview",
+        "invoke-preview",
+        "invoke-test",
         "lockdown",
         "verification-panel",
         "moderation-jobs",
@@ -59,9 +61,14 @@ async function handler(
       : resource === "settings"
         ? "PUT"
         : resource &&
-            ["messages", "preview", "lockdown", "verification-panel"].includes(
-              resource,
-            )
+            [
+              "messages",
+              "preview",
+              "invoke-preview",
+              "invoke-test",
+              "lockdown",
+              "verification-panel",
+            ].includes(resource)
           ? "POST"
           : "GET";
   if (resource === "verification-flags" && method !== "GET" && method !== "PUT")

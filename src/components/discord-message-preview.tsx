@@ -27,7 +27,7 @@ function richText(value: string) {
       if (part === "<@100000000000000000>" || /^<t:\d+/.test(part)) {
         const label =
           part === "<@100000000000000000>"
-            ? "@Mika"
+            ? "@theoldzoom"
             : new Date(Number(part.split(/[:>]/)[1]) * 1000).toLocaleString();
         return (
           <span
@@ -179,12 +179,14 @@ function MessageComponents({ items }: { items: ScriptComponent[] }) {
       case componentType.button:
         return (
           <span
-            className="inline-flex w-fit max-w-full items-center gap-1 rounded-md bg-accent px-3 py-2 text-xs font-bold aria-disabled:opacity-50"
+            className="inline-flex w-fit max-w-full items-center gap-1 rounded-md bg-accent px-3 py-2 text-xs font-bold aria-disabled:opacity-50 aria-disabled:saturate-0"
             key={index}
             aria-disabled={item.disabled}
           >
             <span className="min-w-0 wrap-anywhere">{item.label}</span>
-            <ArrowUpRight size={13} className="shrink-0" aria-hidden />
+            {!item.disabled && (
+              <ArrowUpRight size={13} className="shrink-0" aria-hidden />
+            )}
           </span>
         );
       case componentType.section:
@@ -226,6 +228,7 @@ function MessageComponents({ items }: { items: ScriptComponent[] }) {
                 key={index}
                 url={media.url}
                 label={description || `Gallery image ${index + 1}`}
+                size="thumbnail"
               />
             ))}
           </div>

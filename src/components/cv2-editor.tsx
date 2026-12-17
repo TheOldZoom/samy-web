@@ -20,7 +20,6 @@ import {
   ArrowUp,
   Image as ImageIcon,
   Images,
-  Layers3,
   Link2,
   Minus,
   Plus,
@@ -31,7 +30,6 @@ import {
 import {
   cloneCv2Containers,
   createBuilderItemId,
-  cv2Examples,
   maxSectionTexts,
   maxThumbnailAltLength,
   type Cv2Block,
@@ -152,34 +150,6 @@ export function Cv2Editor({
   }
   return (
     <div className="grid gap-6 border-t border-border pt-6">
-      <div>
-        <div className="flex items-center gap-2">
-          <Layers3 className="size-5 text-muted-foreground" />
-          <h3 className="text-lg text-foreground">Components V2 layout</h3>
-        </div>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Build in order. Each container holds text, dividers, sections, media,
-          and links.
-        </p>
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        {cv2Examples.map((example) => (
-          <Button
-            key={example.name}
-            type="button"
-            onClick={() => onChange(cloneCv2Containers(example.containers))}
-            variant="outline"
-            className="h-auto flex-col items-start gap-0.5 whitespace-normal px-3 py-2.5 text-left"
-          >
-            <span className="block text-xs font-semibold text-foreground">
-              {example.name}
-            </span>
-            <span className="mt-0.5 block text-[11px] leading-tight text-muted-foreground">
-              {example.description}
-            </span>
-          </Button>
-        ))}
-      </div>
       {containers.map((container, containerIndex) => (
         <div
           key={container.id}

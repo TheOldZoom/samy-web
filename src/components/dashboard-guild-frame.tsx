@@ -6,6 +6,7 @@ import { useSelectedLayoutSegment } from "next/navigation";
 import { ArrowLeft, PanelLeft, Server, X } from "lucide-react";
 import {
   sectionHref,
+  sectionCategories,
   sections,
   type GuildData,
   type Section,
@@ -27,6 +28,9 @@ import {
 import {
   Sidebar,
   SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -45,35 +49,50 @@ function SettingsNav({
   onNavigate?: () => void;
   mobile?: boolean;
 }) {
+  const categoryOrder = Object.entries(sectionCategories).sort(
+    ([, a], [, b]) => a.order - b.order,
+  );
+
   return (
     <nav aria-label="Server settings">
-      <SidebarMenu className="gap-1">
-        {(
-          Object.entries(sections) as Array<
-            [Section, (typeof sections)[Section]]
-          >
-        ).map(([key, { label, icon: Icon }]) => (
-          <SidebarMenuItem key={key}>
-            <SidebarMenuButton
-              asChild
-              isActive={active === key}
-              className={cn(
-                "h-10",
-                mobile &&
-                  "h-12 gap-3 rounded-lg px-3 text-muted-foreground data-[active=true]:ring-1 data-[active=true]:ring-border data-[active=true]:ring-inset",
-              )}
-            >
-              <DashboardLink
-                href={sectionHref(guildId, key)}
-                aria-current={active === key ? "page" : undefined}
-                onNavigate={onNavigate}
-              >
-                <Icon aria-hidden /> {label}
-              </DashboardLink>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        ))}
-      </SidebarMenu>
+      {categoryOrder.map(([categoryKey, category]) => {
+        const categorySections = Object.entries(sections)
+          .filter(([, section]) => section.category === categoryKey)
+          .map(([key, value]) => [key, value] as [Section, (typeof sections)[Section]]);
+
+        if (categorySections.length === 0) return null;
+
+        return (
+          <SidebarGroup key={categoryKey}>
+            <SidebarGroupLabel>{category.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-1">
+                {categorySections.map(([key, { label, icon: Icon }]) => (
+                  <SidebarMenuItem key={key}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={active === key}
+                      className={cn(
+                        "h-10",
+                        mobile &&
+                          "h-12 gap-3 rounded-lg px-3 text-muted-foreground data-[active=true]:ring-1 data-[active=true]:ring-border data-[active=true]:ring-inset",
+                      )}
+                    >
+                      <DashboardLink
+                        href={sectionHref(guildId, key)}
+                        aria-current={active === key ? "page" : undefined}
+                        onNavigate={onNavigate}
+                      >
+                        <Icon aria-hidden /> {label}
+                      </DashboardLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        );
+      })}
     </nav>
   );
 }
@@ -170,7 +189,7 @@ function ServerNavigation({
     <>
       <Sidebar
         collapsible="none"
-        className="sticky top-23 hidden h-fit rounded-xl border border-sidebar-border p-3 shadow-[var(--panel-shadow)] md:flex"
+        className="sticky top-23 hidden max-h-[calc(100vh-9rem)] overflow-y-auto rounded-xl border border-sidebar-border p-3 shadow-[var(--panel-shadow)] md:flex"
       >
         <SidebarHeader className="gap-4 p-1 pb-4">
           <Button
@@ -240,7 +259,7 @@ function ServerNavigation({
                 className="h-11 px-3"
               />
             </div>
-            <SidebarContent className="overscroll-contain px-3 py-3">
+            <SidebarContent className="overscroll-contain max-h-[calc(100vh-14rem)] overflow-y-auto px-3 py-3">
               <SettingsNav
                 guildId={guild.id}
                 active={section}

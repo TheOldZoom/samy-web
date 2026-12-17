@@ -145,6 +145,20 @@ function SectionContent({ section }: { section: Section }) {
           ))}
         </div>
       );
+    case "invoke":
+      return (
+        <div className="grid gap-4">
+          {[0, 1].map((group) => (
+            <div key={group} className="panel px-3.5 py-4 sm:px-5">
+              <div className="mb-3 grid gap-2">
+                <Skeleton className="h-5 w-34" />
+                <Skeleton className="h-3 w-72 max-w-full" />
+              </div>
+              <SettingsRows count={3} />
+            </div>
+          ))}
+        </div>
+      );
     case "moderation":
       return (
         <div className="grid gap-4">

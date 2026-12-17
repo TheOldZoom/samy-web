@@ -54,7 +54,6 @@ import {
   createBuilderItemId,
   defaultDraft,
   maxScriptLength,
-  templates,
   type EmbedField,
   type MessageDraft,
   type MessageKind,
@@ -204,19 +203,6 @@ export function BuilderEditor({
       ),
     );
   }
-  function applyTemplate(template: MessageDraft) {
-    setMode("visual");
-    setScriptOverride(null);
-    setVisualDraft({
-      ...template,
-      cv2Containers: cloneCv2Containers(template.cv2Containers),
-      fields: template.fields.map((field) => ({
-        ...field,
-        id: createBuilderItemId(),
-      })),
-    });
-    setFeedback(null);
-  }
 
   useEffect(() => {
     if (!guildId) return;
@@ -317,36 +303,6 @@ export function BuilderEditor({
   return (
     <div className="pb-20 lg:pb-14">
       <div className="mb-4 flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2.5 sm:px-4">
-        <label
-          htmlFor="builder-template"
-          className="inline-flex items-center gap-2 text-sm font-semibold"
-        >
-          <Sparkles className="size-4 text-muted-foreground" aria-hidden />{" "}
-          Start with a template
-        </label>
-        <Select
-          value=""
-          onValueChange={(name) => {
-            const template = templates.find((entry) => entry.name === name);
-            if (template) applyTemplate(template.draft);
-          }}
-        >
-          <SelectTrigger id="builder-template" className="min-w-43">
-            <SelectValue placeholder="Choose a template" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {templates.map(({ name, description }) => (
-                <SelectItem key={name} value={name}>
-                  <span>{name}</span>
-                  <span className="ml-2 hidden text-xs text-muted-foreground sm:inline">
-                    {description}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
         <Button asChild variant="ghost" size="sm" className="sm:ml-auto">
           <Link href="/docs/message-builder">
             <BookOpen data-icon="inline-start" /> Builder guide{" "}

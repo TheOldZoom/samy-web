@@ -43,6 +43,7 @@ import {
 import { useScriptCompilation } from "@/hooks/use-script-compilation";
 import { Cv2Editor } from "./cv2-editor";
 import { DiscordMessagePreview } from "./discord-message-preview";
+import { VariablePicker, InlineVariablePicker } from "./variable-picker";
 import type { ScriptMessage } from "@/lib/script-message";
 import type { Commit } from "./dashboard-settings";
 
@@ -119,6 +120,36 @@ function VisualFields({
               id={`${id}-color`}
               value={draft.color}
               onChange={(color) => change({ ...draft, color })}
+            />
+          </Field>
+          <Field className="gap-1.5">
+            <FieldLabel>Available variables</FieldLabel>
+            <VariablePicker
+              context={["user", "member", "guild", "time"]}
+              onInsert={(variable) => {
+                const activeElement = document.activeElement;
+                if (
+                  activeElement &&
+                  (activeElement.tagName === "TEXTAREA" ||
+                    activeElement.tagName === "INPUT")
+                ) {
+                  const target = activeElement as HTMLTextAreaElement | HTMLInputElement;
+                  const start = target.selectionStart ?? 0;
+                  const end = target.selectionEnd ?? 0;
+                  const newValue =
+                    target.value.slice(0, start) +
+                    variable +
+                    target.value.slice(end);
+                  target.value = newValue;
+                  target.setSelectionRange(
+                    start + variable.length,
+                    start + variable.length,
+                  );
+                  target.dispatchEvent(new Event("input", { bubbles: true }));
+                  target.focus();
+                }
+              }}
+              triggerLabel="Insert variable"
             />
           </Field>
         </CollapsibleContent>
@@ -300,6 +331,8 @@ function MessageForm({
                       setVisualDraft({
                         ...visualDraft,
                         kind: value as MessageKind,
+                        cv2Containers:
+                          value === "cv2" ? [] : visualDraft.cv2Containers,
                       })
                     }
                   >
@@ -340,9 +373,31 @@ function MessageForm({
             <p className="mt-3 text-sm wrap-anywhere text-muted-foreground [&_a]:underline [&_a]:underline-offset-4">
               Use <code>{"{user}"}</code> or <code>{"{guild.name}"}</code> to
               personalize the message.{" "}
-              <a href="/docs/scripting" target="_blank" rel="noreferrer">
-                Scripting guide
-              </a>
+              <VariablePicker
+                context={["user", "member", "guild", "time"]}
+                onInsert={(variable) => {
+                  const textarea = document.querySelector(
+                    'textarea[spellcheck="false"]',
+                  ) as HTMLTextAreaElement | null;
+                  if (textarea) {
+                    const start = textarea.selectionStart ?? 0;
+                    const end = textarea.selectionEnd ?? 0;
+                    const newValue =
+                      textarea.value.slice(0, start) +
+                      variable +
+                      textarea.value.slice(end);
+                    textarea.value = newValue;
+                    textarea.setSelectionRange(
+                      start + variable.length,
+                      start + variable.length,
+                    );
+                    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+                    textarea.focus();
+                  }
+                }}
+                triggerLabel="Insert variable"
+                className="inline-flex"
+              />
             </p>
           </fieldset>
           <section
@@ -350,7 +405,7 @@ function MessageForm({
             aria-label="Discord preview"
           >
             <h3>Discord preview</h3>
-            <p>Uses sample member data for Mika.</p>
+            <p>Uses sample member data for theoldzoom.</p>
             <DiscordMessagePreview
               preview={compilation?.preview ?? null}
               channel={channel?.name}

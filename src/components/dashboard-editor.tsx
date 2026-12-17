@@ -1,11 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import {
-  sections,
-  type EditorSection,
-  type GuildData,
-} from "@/lib/dashboard";
+import { sections, type EditorSection, type GuildData } from "@/lib/dashboard";
 import { waitForModerationJob } from "@/lib/moderation-jobs";
 import {
   GeneralSettings,
@@ -15,6 +11,7 @@ import {
   type CommitBatch,
 } from "./dashboard-settings";
 import { DashboardMessages } from "./dashboard-messages";
+import { DashboardInvokeMessages } from "./dashboard-invoke-messages";
 import { DashboardShowcase } from "./dashboard-showcase";
 import { DashboardVerification } from "./dashboard-verification";
 import { DashboardLogs, DashboardInvites } from "./dashboard-logs-analytics";
@@ -164,6 +161,7 @@ export function DashboardEditor({
     "welcome-leave": (
       <DashboardMessages data={data} busy={busy} commit={commit} />
     ),
+    invoke: <DashboardInvokeMessages data={data} busy={busy} commit={commit} />,
     moderation: (
       <ModerationSettings data={data} busy={busy} commitBatch={commitBatch} />
     ),
