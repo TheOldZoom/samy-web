@@ -26,6 +26,10 @@ async function completeLogin(request: NextRequest) {
   const state = searchParams.get("state");
   const saved = request.cookies.get("samy_oauth_state")?.value;
   const code = searchParams.get("code");
+  const guildId = searchParams.get("guild_id");
+  if (!state && code && guildId && /^\d{15,22}$/.test(guildId)) {
+    return NextResponse.redirect(new URL("/dashboard", origin));
+  }
   if (!state || !saved || state !== saved || !code) {
     console.warn("Discord OAuth callback rejected", {
       origin: new URL(origin).origin,
