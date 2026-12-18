@@ -57,10 +57,19 @@ const actionNames: Record<string, string> = {
   runmute: "Reaction unmute",
   "lockdown-on": "Server lockdown",
   "lockdown-off": "Lift server lockdown",
+  "say-message": "Bot message via /say",
+  "website-message": "Bot message from website",
 };
 
+const serverCaseTypes = new Set([
+  "lockdown-on",
+  "lockdown-off",
+  "say-message",
+  "website-message",
+]);
+
 function isServerCase(record: ModerationCase) {
-  return record.type === "lockdown-on" || record.type === "lockdown-off";
+  return serverCaseTypes.has(record.type);
 }
 
 function CaseTarget({
