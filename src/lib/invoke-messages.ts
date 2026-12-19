@@ -1,4 +1,5 @@
 export const invokeDmTypes = [
+  "automod",
   "ban",
   "jail",
   "kick",
@@ -36,6 +37,11 @@ export const invokeTypeInfo: Record<
   InvokeType,
   { label: string; detail: string }
 > = {
+  automod: {
+    label: "AutoMod",
+    detail:
+      "Sent when an AutoMod rule or escalation step has member DMs enabled. Warnings use the Warn template.",
+  },
   ban: { label: "Ban", detail: "Sent after a ban or temporary ban." },
   jail: { label: "Jail", detail: "Sent after a member is jailed." },
   jailchannel: {

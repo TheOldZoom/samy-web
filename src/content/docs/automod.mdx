@@ -1,0 +1,72 @@
+---
+title: AutoMod
+description: Create and test automatic moderation rules, configure strike escalation, and review flagged messages.
+---
+
+Open your server’s dashboard and choose **Moderation → AutoMod**, or open AutoMod from **Modules**. A server starts with no managed rules. Up to 50 rules can be saved per server.
+
+## Create and test a rule
+
+1. Choose **Create rule** and pick who checks messages. Samy checks messages after they’re posted. Discord can block a message before it appears.
+2. Choose what the rule looks for and what Samy should do when it matches.
+3. Enter a sample message in **Test Rule**. Add previous messages, attachment or sticker counts, or a member or channel where relevant. The preview shows what the rule would do.
+4. Use **Save changes** to save the draft. When you’re ready, choose **Enable**, then **Save changes** again.
+
+Samy checks new messages and edits that change the text. For spam rules, count messages across the server or within each channel. An edit can change whether a message matches duplicate detection without adding a new message to the rate window.
+
+| Samy detector                                   | What it checks                                                             |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| Message rate and duplicate messages             | A threshold within the selected time window                                |
+| Mass mentions                                   | Unique user and role mentions, or an `@everyone` or `@here` mention        |
+| Discord invites                                 | Discord invite links                                                       |
+| Domain allowlist and blocklist                  | Links outside an allowlist or within a blocklist, including subdomains     |
+| Banned words and regular expressions            | Case-insensitive words and phrases, or patterns supported by RE2           |
+| Uppercase text                                  | The percentage of uppercase letters after a minimum letter count           |
+| Emoji, repeated characters, and combining marks | Emoji count and consecutive runs of repeated characters or combining marks |
+| Attachments and stickers                        | The maximum number of attachments or stickers on one message               |
+
+Enter one banned word or phrase per line. Add `*` to catch variations within a word. For example, `sp*m` matches `spam` and `spaaam`. Enter `\*` to match a literal asterisk.
+
+Choose **Custom text patterns (regex)** under **Advanced** when text follows a specific format. Use **Use example pattern** to load a rule that matches codes such as `ABC-1234`, then try that code in **Test Rule**. For Discord keyword rules, open **Advanced text patterns** to find the same example.
+
+## Discord rules
+
+Discord can detect keywords, generic spam, mention spam, and preset keywords. The editor shows available slots and supported actions before activation. Discord can block a message and can apply a timeout for supported detectors. Samy can record the incident, add strikes, send an optional DM, and apply an eligible follow-up when Discord hasn’t already applied a member sanction.
+
+Discord-only spam, preset, and mention-raid decisions aren’t reproducible in the local tester. Local keyword and mention-limit results are estimates. For Discord keyword rules, use Discord’s leading or trailing keyword wildcards, or use its regex field for more complex patterns.
+
+Rules created in Discord appear read-only. An administrator can choose **Adopt as draft** to transfer management to Samy and request that Discord disable the rule while it is reviewed. Managed rules show pending, out-of-sync, or permission-blocked states when Discord cannot apply the saved settings. **Sync Discord rules** retries updates. Turning off AutoMod pauses Samy enforcement and requests that Discord disable managed native rules. Rules still managed directly in Discord retain their Discord settings.
+
+## Exemptions and permissions
+
+Add global or rule-specific exemptions for users, roles, and channels. Threads inherit channel exemptions from their parent. Samy protects the server owner, members with **Manage Server**, and members at or above Samy’s highest role. Choose the Samy engine for user exemptions or when Discord cannot represent the required protections.
+
+| Task                                                         | Discord permission                |
+| ------------------------------------------------------------ | --------------------------------- |
+| Configure rules and run tests                                | Manage Server                     |
+| Read incident evidence, look up strikes, and reverse strikes | Manage Server and Timeout Members |
+| Adopt a Discord rule or approve a kick, ban, or jail step    | Administrator                     |
+
+Samy also needs the Discord permissions and role position for the configured action. Jail uses the role and channel selected in **Moderation**.
+
+## Actions, DMs, and strikes
+
+A rule can log an incident, delete a message, issue a warning, or apply a timeout. Use **Escalation** for automatic kick, ban, and jail. An administrator must approve each of those steps. Changing the threshold or action requires fresh approval.
+
+When several rules match one message, the incident shows all matches and adds only the highest strike weight. Samy uses the highest newly crossed threshold and applies at most one member sanction for the incident. A threshold can be crossed again after strikes expire or are reversed. When Discord omits a message ID, AutoMod groups observations for that member in a short window and can award one strike. Those incidents alone cannot trigger an automatic kick, ban, or jail.
+
+Enable **Send the member a DM** on a rule or escalation step to notify the member. Customize the DM in **Moderation → Invoke messages → Direct messages → AutoMod**. When the action is a warning, it uses the **Warn** DM template and appears in the **Warnings** list.
+
+## Review an incident
+
+Open **Incidents** to see the flagged text, matching rules, strike, and action results. AutoMod creates one numbered moderation case for each incident. The case and Discord log summary omit the flagged text. AutoMod retains the incident and its evidence for up to 90 days. Moderation cases follow the server’s existing case retention.
+
+To reverse a strike, open the incident, choose **Reverse strike**, and enter a reason. Reversing the strike changes the member’s active strike total. Completed sanctions stay in the case history.
+
+## Discord commands
+
+- `/automod rules` lists rules and their IDs.
+- `/automod enable` and `/automod disable` change a saved rule’s activation.
+- `/automod exempt` adds or removes a global member, role, or channel exemption.
+- `/automod strikes` privately shows a member’s active strike points.
+- `/automod test` privately tests a saved rule with an example message.

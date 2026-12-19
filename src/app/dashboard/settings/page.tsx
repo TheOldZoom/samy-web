@@ -3,10 +3,10 @@ import { ArrowUpRight } from "lucide-react";
 import {
   DashboardPageHeader,
   DashboardPanel,
-} from "@/components/dashboard-panel";
-import { DashboardNotice } from "@/components/dashboard-shell";
-import { DiscordAvatar } from "@/components/discord-avatar";
-import { AccountPreferences } from "@/components/account-preferences";
+} from "@/components/dashboard/panel";
+import { DashboardNotice } from "@/components/dashboard/shell";
+import { DiscordAvatar } from "@/components/discord/avatar";
+import { AccountPreferences } from "@/components/dashboard/account-preferences";
 import { Button } from "@/components/ui/button";
 import { readSession } from "@/lib/auth";
 import { botPrivate } from "@/lib/bot";

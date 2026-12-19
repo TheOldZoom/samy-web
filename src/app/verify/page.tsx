@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CircleAlert, CircleCheck } from "lucide-react";
-import { SamyLogo } from "@/components/samy-logo";
-import { VerificationLanding } from "@/components/verification-landing";
+import { SamyLogo } from "@/components/layout/samy-logo";
+import { VerificationLanding } from "@/components/verification/landing";
 
 export const metadata: Metadata = {
   title: "Verify membership",

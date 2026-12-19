@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { DashboardNavigationGuard } from "@/components/dashboard-navigation-guard";
-import { AmbientBackground } from "@/components/ambient-background";
-import { FooterShell } from "@/components/footer-shell";
-import { PublicChrome } from "@/components/public-chrome";
-import { RouteTransition } from "@/components/route-transition";
-import { SiteNavbar } from "@/components/site-navbar";
+import { DashboardNavigationGuard } from "@/components/dashboard/navigation-guard";
+import { AmbientBackground } from "@/components/layout/ambient-background";
+import { FooterShell } from "@/components/layout/footer-shell";
+import { PublicChrome } from "@/components/layout/public-chrome";
+import { RouteTransition } from "@/components/layout/route-transition";
+import { SiteNavbar } from "@/components/layout/navbar";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 

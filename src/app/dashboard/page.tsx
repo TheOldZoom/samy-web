@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { readSession, type Session } from "@/lib/auth";
 import { getDashboardServers } from "@/lib/dashboard-servers";
-import { DashboardNotice } from "@/components/dashboard-shell";
-import { DashboardServerPicker } from "@/components/dashboard-server-picker";
-import { DashboardPickerLoading } from "@/components/dashboard-skeletons";
+import { DashboardNotice } from "@/components/dashboard/shell";
+import { DashboardServerPicker } from "@/components/dashboard/server-picker";
+import { DashboardPickerLoading } from "@/components/dashboard/skeletons";
 
 const loginErrors: Record<string, string> = {
   login: "Discord sign-in didn’t finish. Try signing in again.",

@@ -1,4 +1,4 @@
-import { PageIntro } from "@/components/page-intro";
+import { PageIntro } from "@/components/layout/page-intro";
 import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Privacy" };
 export default function Privacy() {

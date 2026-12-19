@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { botGet, type Command } from "@/lib/bot";
-import { CommandList } from "@/components/command-list";
-import { CommandsSkeleton } from "@/components/page-skeletons";
+import { CommandList } from "@/components/commands/list";
+import { CommandsSkeleton } from "@/components/layout/page-skeletons";
 
 export const metadata: Metadata = { title: "Commands" };
 

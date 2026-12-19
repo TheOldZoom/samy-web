@@ -2,10 +2,14 @@ import {
   Cake,
   ClipboardList,
   LayoutGrid,
+  Link2,
   LockKeyhole,
   Mail,
   MessageSquare,
+  Pin,
   Settings2,
+  Blocks,
+  Terminal,
   Shield,
   ShieldCheck,
   Store,
@@ -19,6 +23,18 @@ export const sections = {
     label: "Overview",
     icon: LayoutGrid,
     detail: "See how Samy is set up in this server.",
+    category: "general",
+  },
+  modules: {
+    label: "Modules",
+    icon: Blocks,
+    detail: "Choose which features Samy runs in this server.",
+    category: "general",
+  },
+  commands: {
+    label: "Commands",
+    icon: Terminal,
+    detail: "Set who can use commands and where they can use them.",
     category: "general",
   },
   logs: {
@@ -36,7 +52,7 @@ export const sections = {
   general: {
     label: "General",
     icon: Settings2,
-    detail: "Control link previews for your server.",
+    detail: "Choose what server activity Samy collects.",
     category: "general",
   },
   showcase: {
@@ -46,9 +62,21 @@ export const sections = {
     category: "community",
   },
   "welcome-leave": {
-    label: "Welcome & Leave",
+    label: "Member messages",
     icon: MessageSquare,
-    detail: "Configure messages for when members join or leave.",
+    detail: "Configure messages for member joins, departures, and boosts.",
+    category: "community",
+  },
+  "sticky-messages": {
+    label: "Sticky Messages",
+    icon: Pin,
+    detail: "Keep a message near the bottom of an active text channel.",
+    category: "community",
+  },
+  "mention-links": {
+    label: "Mention Links",
+    icon: Link2,
+    detail: "Choose which sites Samy previews when mentioned with a link.",
     category: "community",
   },
   birthdays: {
@@ -61,6 +89,12 @@ export const sections = {
     label: "Invoke messages",
     icon: Mail,
     detail: "Customize punishment DMs, command replies, and jail notices.",
+    category: "moderation",
+  },
+  automod: {
+    label: "AutoMod",
+    icon: ShieldCheck,
+    detail: "Manage automatic moderation rules, strikes, and incidents.",
     category: "moderation",
   },
   moderation: {
@@ -97,7 +131,38 @@ export const sectionCategories = {
 } as const;
 
 export type Section = keyof typeof sections;
-export type EditorSection = Exclude<Section, "cases">;
+export const welcomeViews = [
+  "welcome",
+  "leave",
+  "welcome-dms",
+  "boost-thanks",
+] as const;
+export type WelcomeView = (typeof welcomeViews)[number];
+
+export function welcomeView(value: string | null | undefined): WelcomeView {
+  return welcomeViews.find((view) => view === value) ?? "welcome";
+}
+
+export function welcomeSettingsHref(guildId: string, view: WelcomeView) {
+  return (
+    sectionHref(guildId, "welcome-leave") +
+    (view === "welcome" ? "" : `?view=${view}`)
+  );
+}
+
+export type FeatureSection =
+  "modules" | "commands" | "sticky-messages" | "mention-links";
+
+export function isFeatureSection(section: Section): section is FeatureSection {
+  return (
+    section === "modules" ||
+    section === "commands" ||
+    section === "sticky-messages" ||
+    section === "mention-links"
+  );
+}
+export type EditorSection = Exclude<Section, "cases" | "automod" | FeatureSection>;
+export type GuildSection = EditorSection | FeatureSection | "automod";
 export type Installation = "installed" | "uninstalled" | "unknown";
 export type Resource = { id: string; name: string };
 export type MessageEvent = "welcome" | "leave";
@@ -119,7 +184,9 @@ export type GuildData = {
     }
   >;
   roles: Array<Resource & { editable?: boolean }>;
-  lockdownChannels?: Array<Resource & { canManage?: boolean }>;
+  lockdownChannels?: Array<
+    Resource & { canManage?: boolean; textBased?: boolean }
+  >;
   categories?: Array<Resource & { canManage?: boolean }>;
   moderationBlocker?: string | null;
   config: {

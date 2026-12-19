@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { DashboardCases } from "@/components/dashboard-cases";
-import { DashboardModerationRecords } from "@/components/dashboard-moderation-records";
-import { DashboardPageHeader } from "@/components/dashboard-panel";
-import { DashboardNotice } from "@/components/dashboard-shell";
-import { DashboardCasesLoading } from "@/components/dashboard-skeletons";
-import { DashboardLink } from "@/components/dashboard-link";
+import { DashboardCases } from "@/components/dashboard/cases";
+import { DashboardModerationRecords } from "@/components/dashboard/moderation-records";
+import { DashboardPageHeader } from "@/components/dashboard/panel";
+import { DashboardNotice } from "@/components/dashboard/shell";
+import { DashboardCasesLoading } from "@/components/dashboard/skeletons";
+import { DashboardLink } from "@/components/dashboard/link";
 import { Button } from "@/components/ui/button";
 import { sectionHref, sections } from "@/lib/dashboard";
 import { maxCaseSearchLength } from "@/lib/dashboard-cases";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Bug, Code2, MessagesSquare } from "lucide-react";
-import { PageIntro } from "@/components/page-intro";
+import { PageIntro } from "@/components/layout/page-intro";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Contribute" };

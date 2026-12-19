@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { SamyLogo } from "@/components/samy-logo";
+import { SamyLogo } from "@/components/layout/samy-logo";
 import { Button } from "@/components/ui/button";
 
 export default function NotFound() {

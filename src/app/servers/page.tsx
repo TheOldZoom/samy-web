@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageIntro } from "@/components/page-intro";
-import { ServersSkeleton } from "@/components/page-skeletons";
-import { SamyLogo } from "@/components/samy-logo";
-import { ServerShowcase } from "@/components/server-showcase";
+import { PageIntro } from "@/components/layout/page-intro";
+import { ServersSkeleton } from "@/components/layout/page-skeletons";
+import { SamyLogo } from "@/components/layout/samy-logo";
+import { ServerShowcase } from "@/components/showcase/server-showcase";
 import { Button } from "@/components/ui/button";
 import { botGet, type Server } from "@/lib/bot";
 import { showcaseJoinMessage } from "@/lib/server-showcase";

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowLeft } from "lucide-react";
-import { ServerListingCard } from "@/components/server-listing-card";
+import { ServerListingCard } from "@/components/showcase/listing-card";
 import { Button } from "@/components/ui/button";
 import { botGet, type Server } from "@/lib/bot";
 

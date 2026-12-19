@@ -7,10 +7,10 @@ import {
   Radio,
   Server,
 } from "lucide-react";
-import { CountUp } from "@/components/community-motion";
+import { CountUp } from "@/components/home/community-motion";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-import { PageIntro } from "@/components/page-intro";
-import { StatusSkeleton } from "@/components/page-skeletons";
+import { PageIntro } from "@/components/layout/page-intro";
+import { StatusSkeleton } from "@/components/layout/page-skeletons";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,

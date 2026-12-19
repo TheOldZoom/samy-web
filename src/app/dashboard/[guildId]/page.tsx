@@ -1,4 +1,4 @@
-import { DashboardGuildPage } from "@/components/dashboard-guild-page";
+import { DashboardGuildPage } from "@/components/dashboard/guild-page";
 
 export default async function GuildOverview({
   params,

@@ -13,7 +13,19 @@ The **Overview** links to settings that need attention, including deleted channe
 
 ## General settings
 
-Manage mention-triggered link previews.
+Use **General** to manage analytics. Open **Mention Links** to choose platforms and exclude roles, channels, and users from link previews.
+
+## Modules
+
+Open **Modules** to see which features are active. A module keeps its settings when you turn it off. Activation and settings changes take effect without restarting Samy. You need Administrator permission to change Moderation or Verification activation.
+
+Open **Member messages** to edit welcome and leave channel messages, welcome DMs, and boost announcements. Use **Sticky Messages** to configure the message Samy reposts after channel activity.
+
+## Commands
+
+Open **Commands** to search commands, filter by category or availability, and turn commands or categories on and off. Select visible commands to change several together. A disabled module or category takes precedence over individual command settings. `/config` remains available to members with the Discord permissions it requires.
+
+Open a command's settings to allow specific roles or channels, or set a server-specific cooldown. An empty list allows any role or channel. Discord's command permissions still apply.
 
 ## Showcase
 
@@ -25,7 +37,11 @@ Use **Server Logs** to configure event destinations and ignored channels or role
 
 ## Messages
 
-In **Welcome & Leave**, choose a channel and create a text, embed, or Components V2 message. Open an existing message to edit its Samy script. The Discord preview uses sample member data. Saving stores the configuration for future joins and leaves.
+In **Member messages**, choose **Welcome**, **Leave**, **Welcome DMs**, or **Boost Thanks**. Use the Message Builder to create text, embeds, or Components V2 messages. The Discord preview uses sample member data. New members receive their welcome DM if they accept DMs from server members.
+
+In **Sticky Messages**, select a channel and compose a message with the same builder. Samy waits at least 15 seconds between reposts in that channel.
+
+If you navigate away from a dashboard editor with unsaved changes, choose whether to stay and keep editing or discard the draft.
 
 ## Moderation settings
 
@@ -34,3 +50,5 @@ Use **Moderation** to set up mute roles and jail, and **Lockdown** to choose cha
 ## Review cases
 
 Open **Cases** to browse moderation actions, newest first. Search by case number, reason, or the Discord ID or username of the affected user or moderator. Usernames and reasons match partial text regardless of capitalization. Open a case to see its reason, moderator, and any recorded duration or expiration. Your account needs both Manage Server and Timeout Members. When a saved profile is unavailable, the case shows the Discord user ID.
+
+Use [AutoMod](/docs/automod) to create and test automatic moderation rules, manage exemptions, and review incidents.

@@ -34,6 +34,8 @@ async function handler(
     (path.length === 3 &&
       ![
         "settings",
+        "features",
+        "automod",
         "messages",
         "preview",
         "birthdays-preview",
@@ -56,9 +58,9 @@ async function handler(
   )
     return dashboardError("Unknown dashboard route", 404);
   const method =
-    resource === "verification-flags" ||
+    resource === "automod" || resource === "verification-flags" ||
     (resource === "logs" && request.method === "POST") ||
-    (resource && ["logs", "analytics"].includes(resource))
+    (resource && ["logs", "analytics", "features"].includes(resource))
       ? request.method
       : resource === "settings"
         ? "PUT"
@@ -75,11 +77,13 @@ async function handler(
             ].includes(resource)
           ? "POST"
           : "GET";
+  if (resource === "automod" && !["GET", "PATCH", "POST"].includes(method))
+    return dashboardError("Method not allowed", 405);
   if (resource === "verification-flags" && method !== "GET" && method !== "PUT")
     return dashboardError("Method not allowed", 405);
   if (
     resource &&
-    ["logs", "analytics"].includes(resource) &&
+    ["logs", "analytics", "features"].includes(resource) &&
     method !== "GET" &&
     method !== "PATCH" &&
     !(resource === "logs" && method === "POST")

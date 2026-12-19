@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { FaqList } from "@/components/faq-list";
-import { PageIntro } from "@/components/page-intro";
+import { FaqList } from "@/components/faq/list";
+import { PageIntro } from "@/components/layout/page-intro";
 import { faqs } from "@/content/faq";
 
 export const metadata: Metadata = { title: "FAQ" };

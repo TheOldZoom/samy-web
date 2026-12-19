@@ -8,16 +8,16 @@ import {
   UserRoundPlus,
   Users,
 } from "lucide-react";
-import { CommunityMarquee, CountUp } from "@/components/community-motion";
-import { DotWave } from "@/components/dot-wave";
-import { FaqList } from "@/components/faq-list";
-import { HomeFeatures } from "@/components/home-features";
-import { HomeCommunitySkeleton } from "@/components/page-skeletons";
+import { CommunityMarquee, CountUp } from "@/components/home/community-motion";
+import { DotWave } from "@/components/home/dot-wave";
+import { FaqList } from "@/components/faq/list";
+import { HomeFeatures } from "@/components/home/features";
+import { HomeCommunitySkeleton } from "@/components/layout/page-skeletons";
 import {
   HeroEntrance,
   HeroWords,
   LandingMotion,
-} from "@/components/landing-motion";
+} from "@/components/home/landing-motion";
 import { Button } from "@/components/ui/button";
 import { faqs } from "@/content/faq";
 import { botGet, type Server, type Stats } from "@/lib/bot";

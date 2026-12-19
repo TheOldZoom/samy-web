@@ -1,7 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { DashboardGuildFrame } from "@/components/dashboard-guild-frame";
-import { DashboardGuildLoading } from "@/components/dashboard-skeletons";
+import { DashboardGuildFrame } from "@/components/dashboard/guild-frame";
+import { DashboardGuildLoading } from "@/components/dashboard/skeletons";
 import { getDashboardGuild, readDashboardSession } from "@/lib/dashboard-guild";
 
 type Props = { children: ReactNode; params: Promise<{ guildId: string }> };

@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/page-intro";
-import { BuilderEditor } from "@/components/builder-editor";
-import { BuilderSkeleton } from "@/components/page-skeletons";
+import { PageIntro } from "@/components/layout/page-intro";
+import { BuilderEditor } from "@/components/builder/editor";
+import { BuilderSkeleton } from "@/components/layout/page-skeletons";
 import { getGuilds, getSession, type Session } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Message builder" };
