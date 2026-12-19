@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Search, X, Copy, Check } from "lucide-react";
+import { useRef, useState } from "react";
+import { Search } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import {
@@ -11,7 +11,7 @@ import {
 } from "./ui/popover";
 import { cn } from "@/lib/utils";
 
-type VariableCategory = "user" | "member" | "guild" | "time" | "invoke" | "welcome";
+type VariableCategory = "user" | "member" | "guild" | "time" | "invoke" | "welcome" | "birthday";
 
 interface Variable {
   key: string;
@@ -81,7 +81,9 @@ const allVariables: Variable[] = [
   { key: "{moderator.username}", description: "Moderator username", example: "moderator", category: "invoke", contextOnly: ["invoke"] },
   { key: "{moderator.displayname}", description: "Moderator display name", example: "Moderator", category: "invoke", contextOnly: ["invoke"] },
 
-  // Welcome/leave variables (same as user/member/guild but context-aware)
+  { key: "{role}", description: "Mention the configured birthday role", example: "@Birthday", category: "birthday", contextOnly: ["birthday"] },
+  { key: "{role.name}", description: "Name of the birthday role", example: "Birthday", category: "birthday", contextOnly: ["birthday"] },
+  { key: "{role.id}", description: "ID of the birthday role", example: "987654321098765432", category: "birthday", contextOnly: ["birthday"] },
 ];
 
 const categoryLabels: Record<VariableCategory, string> = {
@@ -91,6 +93,7 @@ const categoryLabels: Record<VariableCategory, string> = {
   time: "Time",
   invoke: "Moderation/Invoke",
   welcome: "Welcome/Leave",
+  birthday: "Birthdays",
 };
 
 const categoryIcons: Record<VariableCategory, string> = {
@@ -100,6 +103,7 @@ const categoryIcons: Record<VariableCategory, string> = {
   time: "🕐",
   invoke: "⚖️",
   welcome: "👋",
+  birthday: "🎂",
 };
 
 interface VariablePickerProps {
@@ -116,7 +120,8 @@ export function VariablePicker({
   className,
 }: VariablePickerProps) {
   const [search, setSearch] = useState("");
-  const [copied, setCopied] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const inserted = useRef(false);
 
   const contexts = Array.isArray(context) ? context : [context];
 
@@ -137,21 +142,22 @@ export function VariablePicker({
       );
     });
 
-  const handleInsert = (variable: string) => {
-    onInsert(variable);
-    setCopied(variable);
-    setTimeout(() => setCopied(null), 1500);
-  };
-
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className={cn("w-full justify-start gap-2", className)}>
+        <Button type="button" variant="outline" size="sm" className={cn("w-full justify-start gap-2", className)}>
           <Search className="size-4" />
           <span>{triggerLabel}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[400px] max-h-[500px] p-0" align="start" side="bottom" sideOffset={4}>
+      <PopoverContent
+        className="w-[min(400px,calc(100vw-2rem))] max-h-[500px] p-0"
+        align="end"
+        onCloseAutoFocus={(event) => {
+          if (inserted.current) event.preventDefault();
+          inserted.current = false;
+        }}
+      >
         <div className="p-3 border-b">
           <Input
             placeholder="Search variables..."
@@ -186,11 +192,12 @@ export function VariablePicker({
                       <button
                         key={v.key}
                         type="button"
-                        onClick={() => handleInsert(v.key)}
-                        className={cn(
-                          "flex items-center gap-2 p-2 rounded-md text-xs transition-colors hover:bg-accent hover:text-accent-foreground text-left w-full",
-                          copied === v.key && "bg-green-500/20 text-green-500"
-                        )}
+                        onClick={() => {
+                          onInsert(v.key);
+                          inserted.current = true;
+                          setOpen(false);
+                        }}
+                        className="flex w-full items-center gap-2 rounded-md p-2 text-left text-xs transition-colors hover:bg-accent hover:text-accent-foreground"
                       >
                         <code className="font-mono text-foreground flex-1 text-nowrap overflow-hidden text-ellipsis">
                           {v.key}
@@ -198,11 +205,7 @@ export function VariablePicker({
                         <span className="text-muted-foreground hidden sm:block max-w-[120px] truncate">
                           {v.description}
                         </span>
-                        {copied === v.key ? (
-                          <Check className="size-3.5 text-green-500 flex-shrink-0" />
-                        ) : (
-                          <Copy className="size-3.5 text-muted-foreground/50 flex-shrink-0 hover:text-muted-foreground" />
-                        )}
+
                       </button>
                     ))}
                   </div>

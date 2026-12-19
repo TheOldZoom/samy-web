@@ -11,7 +11,9 @@ import {
   type CommitBatch,
 } from "./dashboard-settings";
 import { DashboardMessages } from "./dashboard-messages";
+import { DashboardBirthdays } from "./dashboard-birthdays";
 import { DashboardInvokeMessages } from "./dashboard-invoke-messages";
+import { DashboardPageHeader } from "./dashboard-panel";
 import { DashboardShowcase } from "./dashboard-showcase";
 import { DashboardVerification } from "./dashboard-verification";
 import { DashboardLogs, DashboardInvites } from "./dashboard-logs-analytics";
@@ -161,6 +163,7 @@ export function DashboardEditor({
     "welcome-leave": (
       <DashboardMessages data={data} busy={busy} commit={commit} />
     ),
+    birthdays: <DashboardBirthdays data={data} busy={busy} commit={commit} />,
     invoke: <DashboardInvokeMessages data={data} busy={busy} commit={commit} />,
     moderation: (
       <ModerationSettings data={data} busy={busy} commitBatch={commitBatch} />
@@ -184,14 +187,10 @@ export function DashboardEditor({
       className="min-w-0 pb-16 outline-none"
       tabIndex={-1}
     >
-      <header className="mb-6 grid gap-2 px-0.5">
-        <h1 className="text-4xl font-bold tracking-[-.05em]">
-          {sections[section].label}
-        </h1>
-        <p className="text-[15px] text-muted-foreground">
-          {sections[section].detail}
-        </p>
-      </header>
+      <DashboardPageHeader
+        title={sections[section].label}
+        description={sections[section].detail}
+      />
       {content[section]}
     </main>
   );

@@ -36,6 +36,8 @@ async function handler(
         "settings",
         "messages",
         "preview",
+        "birthdays-preview",
+        "birthdays-test",
         "invoke-preview",
         "invoke-test",
         "lockdown",
@@ -64,6 +66,8 @@ async function handler(
             [
               "messages",
               "preview",
+              "birthdays-preview",
+              "birthdays-test",
               "invoke-preview",
               "invoke-test",
               "lockdown",

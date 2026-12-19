@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Switch } from "./ui/switch";
 import { SearchableSelect } from "./ui/searchable-select";
@@ -11,6 +10,7 @@ import { Alert, AlertDescription } from "./ui/alert";
 import { Skeleton } from "./ui/skeleton";
 import { TagPicker } from "./ui/tag-picker";
 import { DashboardConfirm } from "./dashboard-confirm";
+import { DashboardPanel } from "./dashboard-panel";
 import { DashboardSettingsForm } from "./dashboard-settings-form";
 import { Field, FieldGroup, FieldLabel } from "./ui/field";
 import {
@@ -234,65 +234,65 @@ export function DashboardLogs({
         onDiscard={() => setDraft(settings)}
       >
         {setupAvailable && (
-          <Card className="grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-            <div className="grid gap-1">
-              <h2 className="font-semibold">Set up all log channels</h2>
-              <p className="text-sm text-muted-foreground">
-                Creates or completes <code>#samy-logs</code> with eight channels
-                and enables all event types. It replaces their channel choices;
-                new categories are private, while existing permissions are kept.
-                Also available as <code>/config logs setup</code>.
-              </p>
-              {dirty && (
-                <p className="text-sm text-muted-foreground">
-                  Save or discard pending edits before setup.
-                </p>
-              )}
-            </div>
-            <Button
-              type="button"
-              className="w-full sm:w-auto"
-              disabled={busy || setupBusy || dirty}
-              onClick={() => setConfirmSetup(true)}
-            >
-              {setupBusy ? "Setting up…" : "Set up all log channels"}
-            </Button>
-          </Card>
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            Clear the selected log channels and exclusions.
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={busy || setupBusy || !hasLogSelections}
-            onClick={() =>
-              setDraft((current) =>
-                current
-                  ? {
-                      ...current,
-                      defaultChannelId: null,
-                      ignoredChannelIds: [],
-                      ignoredRoleIds: [],
-                      categories: Object.fromEntries(
-                        Object.entries(current.categories).map(
-                          ([category, value]) => [
-                            category,
-                            { ...value, channelId: null },
-                          ],
-                        ),
-                      ),
-                    }
-                  : current,
-              )
+          <DashboardPanel
+            title="Set up log channels"
+            description="Creates or completes #samy-logs with eight channels and enables all event types."
+            actions={
+              <Button
+                type="button"
+                size="sm"
+                disabled={busy || setupBusy || dirty}
+                onClick={() => setConfirmSetup(true)}
+              >
+                {setupBusy ? "Setting up…" : "Set up all log channels"}
+              </Button>
             }
           >
-            Clear all selections
-          </Button>
-        </div>
-        <Card className="grid gap-4 p-4">
+            <p className="text-sm text-muted-foreground">
+              Setup replaces existing channel choices and keeps existing
+              permissions. New categories are private. You can also run{" "}
+              <code>/config logs setup</code>.
+            </p>
+            {dirty && (
+              <p className="text-sm text-muted-foreground">
+                Save or discard pending edits before setup.
+              </p>
+            )}
+          </DashboardPanel>
+        )}
+        <DashboardPanel
+          title="Log destinations"
+          actions={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busy || setupBusy || !hasLogSelections}
+              onClick={() =>
+                setDraft((current) =>
+                  current
+                    ? {
+                        ...current,
+                        defaultChannelId: null,
+                        ignoredChannelIds: [],
+                        ignoredRoleIds: [],
+                        categories: Object.fromEntries(
+                          Object.entries(current.categories).map(
+                            ([category, value]) => [
+                              category,
+                              { ...value, channelId: null },
+                            ],
+                          ),
+                        ),
+                      }
+                    : current,
+                )
+              }
+            >
+              Clear all selections
+            </Button>
+          }
+        >
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="logs-default-channel">
@@ -372,8 +372,8 @@ export function DashboardLogs({
               />
             </div>
           ))}
-        </Card>
-        <Card className="grid gap-5 p-4">
+        </DashboardPanel>
+        <DashboardPanel title="Exclusions">
           <TagPicker
             label="Ignored channels"
             values={draft.ignoredChannelIds}
@@ -406,7 +406,7 @@ export function DashboardLogs({
             emptyMessage="No roles match your search."
             description="Activity from members with these roles won’t be recorded."
           />
-        </Card>
+        </DashboardPanel>
       </DashboardSettingsForm>
       <DashboardConfirm
         open={confirmSetup}
@@ -474,8 +474,7 @@ export function DashboardInvites({ guildId }: { guildId: string }) {
     );
   return (
     <div className="grid gap-4">
-      <Card className="p-4">
-        <h2 className="mb-3 font-semibold">Invite leaderboard</h2>
+      <DashboardPanel title="Invite leaderboard">
         {data.leaderboard?.length ? (
           data.leaderboard.map((row, index) => (
             <div
@@ -503,9 +502,8 @@ export function DashboardInvites({ guildId }: { guildId: string }) {
             No invite joins recorded.
           </p>
         )}
-      </Card>
-      <Card className="p-4">
-        <h2 className="mb-3 font-semibold">Recent joins</h2>
+      </DashboardPanel>
+      <DashboardPanel title="Recent joins">
         {data.recent?.length ? (
           data.recent.map((row) => (
             <div key={row.id} className="border-t border-border py-2 text-sm">
@@ -520,7 +518,7 @@ export function DashboardInvites({ guildId }: { guildId: string }) {
         ) : (
           <p className="text-sm text-muted-foreground">No recent joins.</p>
         )}
-      </Card>
+      </DashboardPanel>
     </div>
   );
 }

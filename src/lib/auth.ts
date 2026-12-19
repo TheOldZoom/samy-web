@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { EncryptJWT, jwtDecrypt } from "jose";
 import { createHash } from "node:crypto";
 import { botPrivate } from "./bot";
+import { sections } from "./dashboard";
 export type Session = {
   user: { id: string; username: string; avatar: string | null };
   accessToken: string;
@@ -92,10 +93,12 @@ export async function getGuilds(session: Session) {
 }
 
 export function dashboardReturnTo(value: string | null | undefined) {
-  return value &&
-    /^\/dashboard(?:\/(?:settings|\d{15,22}(?:\/(?:general|showcase|welcome-leave|invoke|moderation|verification|cases|lockdown|logs|invites))?))?$/.test(
-      value,
-    )
+  if (!value) return "/dashboard";
+  if (value === "/dashboard/settings") return value;
+  const match = /^\/dashboard\/\d{15,22}(?:\/([a-z-]+))?$/.exec(value);
+  return match &&
+    (!match[1] ||
+      (match[1] !== "overview" && Object.hasOwn(sections, match[1])))
     ? value
     : "/dashboard";
 }

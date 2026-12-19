@@ -1,4 +1,5 @@
 import {
+  Cake,
   ClipboardList,
   LayoutGrid,
   LockKeyhole,
@@ -48,6 +49,12 @@ export const sections = {
     label: "Welcome & Leave",
     icon: MessageSquare,
     detail: "Configure messages for when members join or leave.",
+    category: "community",
+  },
+  birthdays: {
+    label: "Birthdays",
+    icon: Cake,
+    detail: "Configure birthday announcements, channels, and roles.",
     category: "community",
   },
   invoke: {
@@ -147,6 +154,12 @@ export type GuildData = {
       joinBurstEnabled: boolean;
       joinBurstCount: number;
       joinBurstWindowMinutes: number;
+    };
+    birthday: {
+      enabled: boolean;
+      channelId: string | null;
+      roleId: string | null;
+      message: string | null;
     };
     lockdownChannels: string[];
     lockdownCategories: string[];

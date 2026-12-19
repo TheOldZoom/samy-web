@@ -37,6 +37,7 @@ import {
   type Grain,
 } from "@/lib/dashboard-analytics";
 import { OverviewAnalyticsLoading } from "./dashboard-skeletons";
+import { DashboardPageHeader } from "./dashboard-panel";
 import { DashboardLink } from "./dashboard-link";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Badge } from "./ui/badge";
@@ -134,12 +135,11 @@ export function DashboardOverview({ data }: { data: GuildData }) {
       className="@container min-w-0 pb-16 outline-none"
     >
       <div className="grid gap-8">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-4xl font-bold tracking-[-.05em] sm:text-5xl">
-              Overview
-            </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
+        <DashboardPageHeader
+          title="Overview"
+          className="mb-0"
+          description={
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <span className="max-w-full truncate">{guild.name}</span>
               <span className="inline-flex items-center gap-1.5">
                 <UsersRound aria-hidden className="size-4" />
@@ -149,17 +149,19 @@ export function DashboardOverview({ data }: { data: GuildData }) {
                 <Badge variant="destructive">Lockdown active</Badge>
               )}
             </div>
-          </div>
-          <Button asChild variant="outline" size="sm">
-            <a
-              href={`https://discord.com/channels/${guild.id}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open in Discord <ExternalLink data-icon="inline-end" />
-            </a>
-          </Button>
-        </header>
+          }
+          actions={
+            <Button asChild variant="outline" size="sm">
+              <a
+                href={`https://discord.com/channels/${guild.id}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open in Discord <ExternalLink data-icon="inline-end" />
+              </a>
+            </Button>
+          }
+        />
         <ServerAnalytics
           guildId={guild.id}
           retentionDays={config.analyticsRetentionDays}

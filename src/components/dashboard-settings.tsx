@@ -7,6 +7,7 @@ import { Button } from "./ui/button";
 import { Switch } from "./ui/switch";
 import { Alert, AlertDescription } from "./ui/alert";
 import { DashboardConfirm } from "./dashboard-confirm";
+import { DashboardPanel } from "./dashboard-panel";
 import { DashboardSettingsForm } from "./dashboard-settings-form";
 import {
   DashboardAnalyticsSettings,
@@ -181,30 +182,32 @@ export function GeneralSettings({ data, busy, commit }: SettingsProps) {
       onDiscard={discardSettings}
       onSave={saveSettings}
     >
-      <div className="panel divide-y divide-border">
-        {keys.map((key) => (
-          <label
-            className="flex min-w-0 items-center justify-between gap-2.5 px-3 py-3 sm:gap-3 sm:px-4"
-            key={key}
-          >
-            <span>
-              <strong>{generalSettings[key].label}</strong>
-              <span className="mt-0.5 block text-sm text-muted-foreground">
-                {generalSettings[key].detail}
+      <DashboardPanel title="Server preferences">
+        <div className="divide-y divide-border">
+          {keys.map((key) => (
+            <label
+              className="flex min-w-0 items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+              key={key}
+            >
+              <span>
+                <strong>{generalSettings[key].label}</strong>
+                <span className="mt-0.5 block text-sm text-muted-foreground">
+                  {generalSettings[key].detail}
+                </span>
               </span>
-            </span>
-            <Switch
-              className="shrink-0"
-              checked={draft[key] ?? data.config[key]}
-              disabled={busy || analyticsSaving}
-              onCheckedChange={(checked) =>
-                setDraft((current) => ({ ...current, [key]: checked }))
-              }
-              aria-label={generalSettings[key].label}
-            />
-          </label>
-        ))}
-      </div>
+              <Switch
+                className="shrink-0"
+                checked={draft[key] ?? data.config[key]}
+                disabled={busy || analyticsSaving}
+                onCheckedChange={(checked) =>
+                  setDraft((current) => ({ ...current, [key]: checked }))
+                }
+                aria-label={generalSettings[key].label}
+              />
+            </label>
+          ))}
+        </div>
+      </DashboardPanel>
       <DashboardAnalyticsSettings
         draft={analytics?.draft ?? null}
         loading={analytics === null}
@@ -235,7 +238,7 @@ function isAnalyticsSettings(value: unknown): value is AnalyticsSettings {
   );
 }
 
-function ResourceSelect({
+export function ResourceSelect({
   entries,
   value,
   onChange,
@@ -306,9 +309,8 @@ function MuteRole({
   disabled: boolean;
 }) {
   return (
-    <section className="panel grid min-w-0 gap-3 px-3.5 py-4 sm:px-5">
+    <DashboardPanel title={label}>
       <div className="grid gap-1.5">
-        <span className="font-semibold">{label}</span>
         <ResourceSelect
           label={label}
           entries={roles}
@@ -337,7 +339,7 @@ function MuteRole({
           Prepare role setup
         </Button>
       )}
-    </section>
+    </DashboardPanel>
   );
 }
 
@@ -359,11 +361,10 @@ function JailSettings({
   disabled: boolean;
 }) {
   return (
-    <section className="panel grid min-w-0 gap-3 px-3.5 py-4 sm:px-5">
-      <h2 className="text-lg">Jail setup</h2>
-      <p className="text-sm text-muted-foreground">
-        Samy applies channel permission overrides for the jail role.
-      </p>
+    <DashboardPanel
+      title="Jail setup"
+      description="Samy applies channel permission overrides for the jail role."
+    >
       <div className="grid gap-1.5">
         <span className="font-semibold">Jail role</span>
         <ResourceSelect
@@ -405,7 +406,7 @@ function JailSettings({
           Prepare jail setup
         </Button>
       )}
-    </section>
+    </DashboardPanel>
   );
 }
 
@@ -642,11 +643,10 @@ export function LockdownSettings({
         })),
   );
   const dirty = pendingChanges.length > 0;
-  const hasTargets = (["channel", "category", "role"] as const).some(
-    (kind) =>
-      [...new Set([...current[kind], ...Object.keys(changes[kind])])].some(
-        (id) => changes[kind][id] ?? current[kind].includes(id),
-      ),
+  const hasTargets = (["channel", "category", "role"] as const).some((kind) =>
+    [...new Set([...current[kind], ...Object.keys(changes[kind])])].some(
+      (id) => changes[kind][id] ?? current[kind].includes(id),
+    ),
   );
   const blockedChannels =
     data.lockdownChannels?.filter(
@@ -775,17 +775,14 @@ export function LockdownSettings({
           void changeLockdown();
         }}
       />
-      <section className="panel grid min-w-0 gap-4 px-3.5 py-4 sm:px-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="grid gap-1">
-            <h2 className="text-lg">Server state</h2>
-            <p className="text-sm text-muted-foreground">
-              Lockdown is {data.config.lockdownActive ? "active" : "inactive"}.
-              {data.config.lockdownActive
-                ? " Lift it to restore saved permissions."
-                : " Locking applies to the configured channels and roles."}
-            </p>
-          </div>
+      <DashboardPanel
+        title="Server state"
+        description={
+          data.config.lockdownActive
+            ? "Lockdown is active. Lift it to restore saved permissions."
+            : "Lockdown is inactive. Locking applies to the configured channels and roles."
+        }
+        actions={
           <Button
             type="button"
             variant={data.config.lockdownActive ? "outline" : "destructive"}
@@ -798,7 +795,8 @@ export function LockdownSettings({
                 ? "Lift lockdown"
                 : "Lock server"}
           </Button>
-        </div>
+        }
+      >
         <FieldGroup className="gap-2">
           <Field className="gap-2">
             <FieldLabel htmlFor="lockdown-reason">Reason (optional)</FieldLabel>
@@ -818,7 +816,7 @@ export function LockdownSettings({
             </FieldDescription>
           </Field>
         </FieldGroup>
-      </section>
+      </DashboardPanel>
       {!data.isAdmin && (
         <p className="my-2 flex items-center gap-2.5 rounded-md border border-border bg-card px-3 py-2.5 text-sm wrap-anywhere">
           Administrator permission is required to change lockdown targets.

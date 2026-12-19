@@ -225,6 +225,13 @@
   @apply min-w-0 rounded-xl border border-border bg-card shadow-[var(--panel-shadow)];
 }
 
+@layer base {
+  [data-dashboard] {
+    --panel-radius: 1rem;
+    --panel-shadow: inset 0 1px rgb(255 255 255 / 0.035);
+  }
+}
+
 @utility site-link {
   @apply text-foreground underline decoration-white/35 underline-offset-4 hover:decoration-white;
 }

@@ -9,6 +9,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "./ui/field";
 import { Switch } from "./ui/switch";
 import { SearchableSelect } from "./ui/searchable-select";
 import { Skeleton } from "./ui/skeleton";
+import { DashboardPanel } from "./dashboard-panel";
 import { DashboardSettingsForm } from "./dashboard-settings-form";
 import type { Commit } from "./dashboard-settings";
 
@@ -268,7 +269,7 @@ export function DashboardVerification({
           if (await commit({ section: "verification", changes })) setDraft({});
         }}
       >
-        <section className="panel grid gap-4 px-3.5 py-4 sm:px-5">
+        <DashboardPanel title="Verification settings">
           <RiskToggle
             label="Allow members to verify on the website"
             detail="Members can use /verify in Discord or click the button in a verification message you post below."
@@ -350,8 +351,8 @@ export function DashboardVerification({
             notify moderators; flagged members can still verify and receive the
             role. Review flags are also available in this dashboard.
           </p>
-        </section>
-        <section className="panel grid gap-4 px-3.5 py-4 sm:px-5">
+        </DashboardPanel>
+        <DashboardPanel title="Risk checks">
           <RiskToggle
             label="Flag new Discord accounts"
             detail="Flag accounts younger than the minimum age you set below."
@@ -404,24 +405,12 @@ export function DashboardVerification({
             Join counts only include non-bot members who joined after Samy
             started tracking membership in this server.
           </p>
-        </section>
+        </DashboardPanel>
       </DashboardSettingsForm>
-      <section
-        className="grid gap-3"
-        aria-labelledby="verification-review-heading"
+      <DashboardPanel
+        title="Verification review queue"
+        description="Review flagged members here. Reviewed flags are removed after 30 days."
       >
-        <div>
-          <h2
-            id="verification-review-heading"
-            className="text-xl font-semibold"
-          >
-            Verification review queue
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Members flagged by these checks can still verify and receive the
-            role. Mark flags reviewed; reviewed flags are removed after 30 days.
-          </p>
-        </div>
         {flagsError ? (
           <p role="alert" className="text-sm text-destructive">
             {flagsError}
@@ -445,7 +434,7 @@ export function DashboardVerification({
             ))}
           </div>
         ) : flags.length === 0 ? (
-          <p className="panel px-4 py-5 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             No members are currently flagged for review.
           </p>
         ) : (
@@ -503,7 +492,7 @@ export function DashboardVerification({
             ))}
           </div>
         )}
-      </section>
+      </DashboardPanel>
     </div>
   );
 }

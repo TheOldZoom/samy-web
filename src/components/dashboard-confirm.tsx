@@ -19,6 +19,7 @@ export function DashboardConfirm({
   action,
   danger,
   confirm,
+  onCloseAutoFocus,
 }: {
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -27,10 +28,11 @@ export function DashboardConfirm({
   action: string;
   danger?: boolean;
   confirm: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{detail}</AlertDialogDescription>

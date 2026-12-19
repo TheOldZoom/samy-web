@@ -13,7 +13,7 @@ import {
 
 export function DashboardShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-[calc(100dvh-var(--header-offset))]">
+    <div data-dashboard className="min-h-[calc(100dvh-var(--header-offset))]">
       <a
         className="sr-only z-60 rounded-md bg-background p-3 focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
         href="#workspace-content"

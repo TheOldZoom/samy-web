@@ -3,13 +3,7 @@
 import { useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { DashboardPanel } from "./dashboard-panel";
 import { DashboardSettingsForm } from "./dashboard-settings-form";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 
@@ -121,14 +115,8 @@ export function AccountPreferences({
       }}
     >
       {fields.map(({ key, title, description, list }) => (
-        <Card key={key}>
-          <CardHeader>
-            <CardTitle>
-              <h2>{title}</h2>
-            </CardTitle>
-            <CardDescription>{description}</CardDescription>
-          </CardHeader>
-          <CardContent className="grid justify-items-start gap-3">
+        <DashboardPanel key={key} title={title} description={description}>
+          <div className="grid justify-items-start gap-3">
             {settings ? (
               <SearchableSelect
                 label={title}
@@ -147,8 +135,8 @@ export function AccountPreferences({
                 This setting is temporarily unavailable.
               </p>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </DashboardPanel>
       ))}
       {failure && (
         <Alert variant="destructive">

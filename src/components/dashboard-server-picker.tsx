@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Image from "next/image";
+import { DashboardPageHeader } from "./dashboard-panel";
 import { DashboardLink } from "./dashboard-link";
 import { useRouter } from "next/navigation";
 import {
@@ -53,14 +54,10 @@ export function DashboardServerPicker({
       className="site-container pb-16 pt-12 outline-none sm:pt-16"
       tabIndex={-1}
     >
-      <header className="mb-7 grid gap-2">
-        <h1 className="text-4xl font-bold tracking-[-.055em] sm:text-[48px]">
-          Your servers
-        </h1>
-        <p className="text-muted-foreground">
-          Choose a Discord server where you have Manage Server access.
-        </p>
-      </header>
+      <DashboardPageHeader
+        title="Your servers"
+        description="Choose a Discord server where you have Manage Server access."
+      />
       {servers.length ? (
         <>
           <div className="mb-5 flex items-center gap-2.5">

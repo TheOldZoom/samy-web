@@ -18,17 +18,21 @@ import {
 
 const richTextClass = "wrap-anywhere whitespace-pre-wrap";
 
-function richText(value: string) {
+const sampleMention = "<@100000000000000000>";
+
+function richText(value: string, mentions?: Record<string, string>) {
   return value
     .split(
-      /(<@100000000000000000>|<t:\d+(?::[a-zA-Z])?>|\*\*[^\n*]+\*\*|(?:^|\n)#{1,3} [^\n]+)/g,
+      /(<@&?\d+>|<t:\d+(?::[a-zA-Z])?>|\*\*[^\n*]+\*\*|(?:^|\n)#{1,3} [^\n]+)/g,
     )
     .map((part, index) => {
-      if (part === "<@100000000000000000>" || /^<t:\d+/.test(part)) {
-        const label =
-          part === "<@100000000000000000>"
-            ? "@theoldzoom"
-            : new Date(Number(part.split(/[:>]/)[1]) * 1000).toLocaleString();
+      const label = /^<@&?\d+>$/.test(part)
+        ? (mentions?.[part] ??
+          (part === sampleMention ? "@theoldzoom" : undefined))
+        : /^<t:\d+/.test(part)
+          ? new Date(Number(part.split(/[:>]/)[1]) * 1000).toLocaleString()
+          : undefined;
+      if (label !== undefined) {
         return (
           <span
             key={index}
@@ -98,7 +102,13 @@ function accent(value?: number | null) {
   return value == null ? undefined : `#${value.toString(16).padStart(6, "0")}`;
 }
 
-function Embed({ embed }: { embed: ScriptEmbed }) {
+function Embed({
+  embed,
+  mentions,
+}: {
+  embed: ScriptEmbed;
+  mentions?: Record<string, string>;
+}) {
   return (
     <div
       className="max-w-[440px] rounded-[4px] border-l-4 border-white/25 bg-secondary px-4 py-3.5"
@@ -109,21 +119,23 @@ function Embed({ embed }: { embed: ScriptEmbed }) {
           className={`mb-2 flex items-center gap-2 text-xs font-bold text-foreground ${richTextClass}`}
         >
           <Picture url={embed.author.icon_url} label="" size="icon" />
-          <span className="min-w-0">{richText(embed.author.name)}</span>
+          <span className="min-w-0">
+            {richText(embed.author.name, mentions)}
+          </span>
         </div>
       )}
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           {embed.title && (
             <strong className={`block text-sm leading-5 ${richTextClass}`}>
-              {richText(embed.title)}
+              {richText(embed.title, mentions)}
             </strong>
           )}
           {embed.description && (
             <p
               className={`mt-1 text-[13px] leading-[19px] text-white/82 ${richTextClass}`}
             >
-              {richText(embed.description)}
+              {richText(embed.description, mentions)}
             </p>
           )}
         </div>
@@ -141,10 +153,10 @@ function Embed({ embed }: { embed: ScriptEmbed }) {
               className={field.inline ? "min-w-0" : "col-span-2 min-w-0"}
             >
               <dt className={`text-xs font-bold ${richTextClass}`}>
-                {richText(field.name)}
+                {richText(field.name, mentions)}
               </dt>
               <dd className={`mt-0.5 text-xs text-white/82 ${richTextClass}`}>
-                {richText(field.value)}
+                {richText(field.value, mentions)}
               </dd>
             </div>
           ))}
@@ -160,20 +172,31 @@ function Embed({ embed }: { embed: ScriptEmbed }) {
           className={`mt-3 flex items-center gap-2 border-t border-border pt-2 text-[11px] text-muted-foreground ${richTextClass}`}
         >
           <Picture url={embed.footer.icon_url} label="" size="icon" />
-          <span className="min-w-0">{richText(embed.footer.text)}</span>
+          <span className="min-w-0">
+            {richText(embed.footer.text, mentions)}
+          </span>
         </div>
       )}
     </div>
   );
 }
 
-function MessageComponents({ items }: { items: ScriptComponent[] }) {
+function MessageComponents({
+  items,
+  mentions,
+}: {
+  items: ScriptComponent[];
+  mentions?: Record<string, string>;
+}) {
   return items.map((item, index) => {
     switch (item.type) {
       case componentType.row:
         return (
           <div className="flex flex-wrap gap-2" key={index}>
-            <MessageComponents items={item.components ?? []} />
+            <MessageComponents
+              items={item.components ?? []}
+              mentions={mentions}
+            />
           </div>
         );
       case componentType.button:
@@ -196,9 +219,14 @@ function MessageComponents({ items }: { items: ScriptComponent[] }) {
             key={index}
           >
             <div className="grid min-w-0 flex-1 gap-1">
-              <MessageComponents items={item.components ?? []} />
+              <MessageComponents
+                items={item.components ?? []}
+                mentions={mentions}
+              />
             </div>
-            {item.accessory && <MessageComponents items={[item.accessory]} />}
+            {item.accessory && (
+              <MessageComponents items={[item.accessory]} mentions={mentions} />
+            )}
           </div>
         );
       case componentType.text:
@@ -207,7 +235,7 @@ function MessageComponents({ items }: { items: ScriptComponent[] }) {
             className={`text-[13px] leading-5 text-white/82 ${richTextClass}`}
             key={index}
           >
-            {richText(item.content ?? "")}
+            {richText(item.content ?? "", mentions)}
           </p>
         );
       case componentType.thumbnail:
@@ -249,7 +277,10 @@ function MessageComponents({ items }: { items: ScriptComponent[] }) {
               className="grid gap-3 border-l-4 border-white/25 px-4 py-4"
               style={{ borderLeftColor: accent(item.accent_color) }}
             >
-              <MessageComponents items={item.components ?? []} />
+              <MessageComponents
+                items={item.components ?? []}
+                mentions={mentions}
+              />
             </div>
           </div>
         );
@@ -263,10 +294,12 @@ export function DiscordMessagePreview({
   preview,
   channel = "your-channel",
   composer,
+  mentions,
 }: {
   preview: ScriptMessage | null;
   channel?: string;
   composer?: ReactNode;
+  mentions?: Record<string, string>;
 }) {
   return (
     <div
@@ -295,14 +328,17 @@ export function DiscordMessagePreview({
             <p
               className={`text-sm leading-[21px] text-white/82 ${richTextClass}`}
             >
-              {richText(preview.body.content)}
+              {richText(preview.body.content, mentions)}
             </p>
           )}
           {preview?.body.embeds?.map((embed, index) => (
-            <Embed key={index} embed={embed} />
+            <Embed key={index} embed={embed} mentions={mentions} />
           ))}
           {preview?.body.components && (
-            <MessageComponents items={preview.body.components} />
+            <MessageComponents
+              items={preview.body.components}
+              mentions={mentions}
+            />
           )}
         </div>
       </div>

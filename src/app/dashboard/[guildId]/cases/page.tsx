@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DashboardCases } from "@/components/dashboard-cases";
 import { DashboardModerationRecords } from "@/components/dashboard-moderation-records";
+import { DashboardPageHeader } from "@/components/dashboard-panel";
 import { DashboardNotice } from "@/components/dashboard-shell";
 import { DashboardCasesLoading } from "@/components/dashboard-skeletons";
 import { DashboardLink } from "@/components/dashboard-link";
@@ -67,14 +68,10 @@ export default async function CasesPage({
       className="min-w-0 pb-16 outline-none"
       tabIndex={-1}
     >
-      <header className="mb-6 grid gap-2 px-0.5">
-        <h1 className="text-4xl font-bold tracking-[-.05em]">
-          {sections.cases.label}
-        </h1>
-        <p className="text-[15px] text-muted-foreground">
-          {sections.cases.detail}
-        </p>
-      </header>
+      <DashboardPageHeader
+        title={sections.cases.label}
+        description={sections.cases.detail}
+      />
       <nav
         aria-label="Moderation record type"
         className="mb-4 flex flex-wrap gap-1 border-b border-border pb-3"

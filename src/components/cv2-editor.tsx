@@ -28,7 +28,6 @@ import {
   Type,
 } from "lucide-react";
 import {
-  cloneCv2Containers,
   createBuilderItemId,
   maxSectionTexts,
   maxThumbnailAltLength,
@@ -451,7 +450,7 @@ export function Cv2Editor({
                         >
                           <Input
                             id={`section-thumb-${block.id}`}
-                            type="url"
+                            inputMode="url"
                             className={inputClass}
                             value={block.thumbnailUrl}
                             placeholder="https://example.com/image.png"
@@ -518,7 +517,7 @@ export function Cv2Editor({
                         >
                           <Input
                             id={`section-button-url-${block.id}`}
-                            type="url"
+                            inputMode="url"
                             className={inputClass}
                             value={block.buttonUrl}
                             onChange={(event) =>
@@ -560,7 +559,7 @@ export function Cv2Editor({
                           >
                             <Input
                               id={`media-${block.id}-${urlIndex}`}
-                              type="url"
+                              inputMode="url"
                               className={inputClass}
                               value={url}
                               onChange={(event) =>
@@ -640,7 +639,7 @@ export function Cv2Editor({
                     >
                       <Input
                         id={`button-url-${block.id}`}
-                        type="url"
+                        inputMode="url"
                         className={inputClass}
                         value={block.url}
                         onChange={(event) =>

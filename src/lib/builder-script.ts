@@ -98,7 +98,6 @@ export const defaultDraft: MessageDraft = {
   cv2Containers: defaultCv2Containers,
 };
 
-
 export function cloneCv2Containers(containers: Cv2Container[]): Cv2Container[] {
   return containers.map((container) => ({
     ...container,
@@ -116,7 +115,7 @@ function safe(value: string) {
   return value
     .replaceAll("$v", " ")
     .replace(
-      /\{(?:user|member|guild)(?:\.[a-z]+)*\}|\{(?:server|memberCount|date|time)\}|[{}]/g,
+      /\{(?:user|member|guild)(?:\.[a-z]+)*\}|\{(?:server|memberCount|date|time|reason|case(?:\.number)?|duration|action(?:\.label)?|moderator(?:\.(?:username|displayname))?|(?:birthday\.)?role(?:\.(?:id|name))?)\}|[{}]/g,
       (token) => (token === "{" ? "(" : token === "}" ? ")" : token),
     );
 }
