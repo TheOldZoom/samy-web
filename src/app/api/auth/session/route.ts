@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getSession, prepareWebsiteProfile } from "@/lib/auth";
 
 export async function GET() {
   const session = await getSession();
   const user = session?.user;
+  if (session) await prepareWebsiteProfile(session);
 
   return NextResponse.json(
     {

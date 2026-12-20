@@ -85,9 +85,6 @@ export function GeneralSettings({
     JSON.stringify(analytics.saved) !== JSON.stringify(analytics.draft);
   const analyticsValid =
     analytics?.draft !== undefined &&
-    Number.isInteger(analytics.draft.retentionDays) &&
-    analytics.draft.retentionDays >= 1 &&
-    analytics.draft.retentionDays <= 1095 &&
     Number.isInteger(analytics.draft.fakeJoinWindowMinutes) &&
     analytics.draft.fakeJoinWindowMinutes >= 1 &&
     analytics.draft.fakeJoinWindowMinutes <= 1440;
@@ -182,8 +179,6 @@ function isAnalyticsSettings(value: unknown): value is AnalyticsSettings {
   return (
     "enabled" in value &&
     typeof value.enabled === "boolean" &&
-    "retentionDays" in value &&
-    typeof value.retentionDays === "number" &&
     "fakeJoinWindowMinutes" in value &&
     typeof value.fakeJoinWindowMinutes === "number"
   );

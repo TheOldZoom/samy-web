@@ -38,17 +38,11 @@ export async function PUT(request: NextRequest) {
       ? (payload as Record<string, unknown>)
       : {};
   const changes = Object.fromEntries(
-    ["timezone", "translateLanguage"]
-      .filter((key) => key in body)
+    ["timezone", "translateLanguage", "birthday", "profile"]
+      .filter((key) => Object.hasOwn(body, key))
       .map((key) => [key, body[key]]),
   );
-  if (
-    !Object.keys(changes).length ||
-    Object.values(changes).some(
-      (value) =>
-        value !== null && (typeof value !== "string" || value.length > 100),
-    )
-  )
+  if (!Object.keys(changes).length)
     return NextResponse.json(
       { error: { message: "Invalid account settings" } },
       { status: 400, headers: privateHeaders },

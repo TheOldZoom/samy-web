@@ -162,11 +162,7 @@ export function DashboardOverview({ data }: { data: GuildData }) {
             </Button>
           }
         />
-        <ServerAnalytics
-          guildId={guild.id}
-          retentionDays={config.analyticsRetentionDays}
-          enabled={config.analyticsEnabled}
-        />
+        <ServerAnalytics guildId={guild.id} enabled={config.analyticsEnabled} />
         <div className="grid items-start gap-4 @min-[46rem]:grid-cols-2">
           <Configuration data={data} />
           <RecentServerLogs guildId={guild.id} />
@@ -178,15 +174,12 @@ export function DashboardOverview({ data }: { data: GuildData }) {
 
 function ServerAnalytics({
   guildId,
-  retentionDays,
   enabled,
 }: {
   guildId: string;
-  retentionDays: number;
   enabled: boolean;
 }) {
-  const retention = retentionDays || 365;
-  const [range, setRange] = useState(retention <= 30 ? "all" : "30d");
+  const [range, setRange] = useState("30d");
   const [view, setView] = useState<View>("Messages");
   const [reload, setReload] = useState(0);
   const requestKey = `${guildId}:${range}:${reload}`;
@@ -197,7 +190,6 @@ function ServerAnalytics({
   }>();
 
   useEffect(() => {
-    if (!enabled) return;
     const controller = new AbortController();
     fetch(`/api/dashboard/guilds/${guildId}/analytics-summary?range=${range}`, {
       cache: "no-store",
@@ -227,12 +219,11 @@ function ServerAnalytics({
           });
       });
     return () => controller.abort();
-  }, [enabled, guildId, range, requestKey]);
+  }, [guildId, range, requestKey]);
 
   const current = result?.key === requestKey ? result : undefined;
   const summary = current?.data;
-  const retentionLimit = summary?.retentionDays ?? retention;
-  const collectionOff = !enabled || summary?.enabled === false;
+  const collectionOff = !(summary?.enabled ?? enabled);
   const noData = summary?.firstRecordedDate === null;
   return (
     <section aria-labelledby="server-activity" className="grid gap-4">
@@ -241,7 +232,7 @@ function ServerAnalytics({
           <h2 id="server-activity" className="text-xl font-semibold">
             Server activity
           </h2>
-          {summary && !collectionOff && (
+          {summary && (
             <p className="mt-1 text-sm text-muted-foreground">
               <time dateTime={summary.fromDate}>
                 {formatDate(summary.fromDate)}
@@ -259,45 +250,41 @@ function ServerAnalytics({
             </p>
           )}
         </div>
-        {!collectionOff && (
-          <Select value={range} onValueChange={setRange}>
-            <SelectTrigger
-              aria-label="Analytics date range"
-              className="w-54 max-w-full"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {ranges
-                  .filter((days) => days < retentionLimit)
-                  .map((days) => (
-                    <SelectItem key={days} value={`${days}d`}>
-                      Last {count(days)} days
-                    </SelectItem>
-                  ))}
-                <SelectItem value="all">
-                  All retained ({count(retentionLimit)} days)
+        <Select value={range} onValueChange={setRange}>
+          <SelectTrigger
+            aria-label="Analytics date range"
+            className="w-54 max-w-full"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {ranges.map((days) => (
+                <SelectItem key={days} value={`${days}d`}>
+                  Last {count(days)} days
                 </SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        )}
+              ))}
+              <SelectItem value="all">All history</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </div>
-      {collectionOff ? (
+      {collectionOff && (
         <Alert>
           <ChartNoAxesCombined />
-          <AlertTitle>Analytics are off</AlertTitle>
+          <AlertTitle>Analytics collection is paused</AlertTitle>
           <AlertDescription>
             <p>
-              Enable analytics in General to start collecting server activity.
+              You can still view saved history. Enable analytics in General to
+              collect new activity.
             </p>
             <DashboardLink href={sectionHref(guildId, "general")}>
               Open General settings
             </DashboardLink>
           </AlertDescription>
         </Alert>
-      ) : current?.error ? (
+      )}
+      {current?.error ? (
         <Alert variant="destructive">
           <ShieldAlert />
           <AlertTitle>Analytics unavailable</AlertTitle>
@@ -317,6 +304,12 @@ function ServerAnalytics({
       ) : (
         <>
           <ActivityTotals summary={summary} />
+          {summary.chartFromDate > summary.fromDate && (
+            <p className="text-sm text-muted-foreground">
+              The chart shows activity from {formatDate(summary.chartFromDate)}.
+              Totals and rankings include all saved history.
+            </p>
+          )}
           <div className="grid min-w-0 gap-4 @min-[52rem]:grid-cols-[minmax(0,1fr)_15rem]">
             <ActivityChart summary={summary} view={view} setView={setView} />
             <ActivityBreakdown summary={summary} />

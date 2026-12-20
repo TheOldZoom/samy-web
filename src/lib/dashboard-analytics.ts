@@ -21,7 +21,7 @@ type AnalyticsTotals = Omit<ActivityPoint, "date"> & {
 export type AnalyticsSummary = {
   enabled: boolean;
   days: number;
-  retentionDays: number;
+  chartFromDate: string;
   fromDate: string;
   endDate: string;
   firstRecordedDate: string | null;

@@ -24,6 +24,19 @@ export default function Privacy() {
           session cookie. Access to server settings is checked again when you
           make changes.
         </p>
+        <h2>Profiles and analytics</h2>
+        <p>
+          Samy records your first website sign-in and saves your Discord display
+          name, username, avatar, banner, and accent color for your profile.
+          Your profile is public after you sign in. Activity totals are shared
+          by default. Account settings lets you hide individual totals and
+          choose whether to share your birthday and family details.
+        </p>
+        <p>
+          Profile totals use recorded activity from servers with analytics
+          enabled at the time. Samy keeps those records when collection is
+          paused or Samy leaves a server.
+        </p>
         <h2>Member verification and risk review</h2>
         <p>
           Website verification uses a short-lived, single-use link, Cloudflare

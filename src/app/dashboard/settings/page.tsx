@@ -8,7 +8,7 @@ import { DashboardNotice } from "@/components/dashboard/shell";
 import { DiscordAvatar } from "@/components/discord/avatar";
 import { AccountPreferences } from "@/components/dashboard/account-preferences";
 import { Button } from "@/components/ui/button";
-import { readSession } from "@/lib/auth";
+import { prepareWebsiteProfile, readSession } from "@/lib/auth";
 import { botPrivate } from "@/lib/bot";
 
 export const metadata: Metadata = { title: "Account settings" };
@@ -30,6 +30,7 @@ export default async function AccountSettings() {
   }
 
   const { user } = auth.session;
+  await prepareWebsiteProfile(auth.session);
   const result = await botPrivate<{
     data: React.ComponentProps<typeof AccountPreferences>["settings"];
   }>("users/settings", {

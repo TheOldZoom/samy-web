@@ -94,7 +94,7 @@ export async function getGuilds(session: Session) {
 
 export function dashboardReturnTo(value: string | null | undefined) {
   if (!value) return "/dashboard";
-  if (value === "/dashboard/settings") return value;
+  if (value === "/dashboard/settings" || value === "/profile") return value;
   const match =
     /^\/dashboard\/\d{15,22}(?:\/([a-z-]+))?(?:\?view=([a-z-]+))?$/.exec(value);
   if (!match) return "/dashboard";
@@ -105,4 +105,17 @@ export function dashboardReturnTo(value: string | null | undefined) {
     (section !== "overview" && Object.hasOwn(sections, section))
     ? value
     : "/dashboard";
+}
+
+export function prepareWebsiteProfile(session: Session) {
+  const { user, accessToken } = session;
+  return botPrivate<{ data: { userId: string } }>("users/profile/session", {
+    method: "POST",
+    headers: { "X-Samy-User-Id": user.id },
+    body: JSON.stringify({
+      username: user.username,
+      avatar: user.avatar,
+      accessToken,
+    }),
+  });
 }

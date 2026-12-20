@@ -52,7 +52,6 @@ type InviteData = {
 };
 export type AnalyticsSettings = {
   enabled: boolean;
-  retentionDays: number;
   fakeJoinWindowMinutes: number;
 };
 
@@ -571,8 +570,8 @@ export function DashboardAnalyticsSettings({
                 <strong>Collect server analytics</strong>
                 <span className="mt-0.5 block text-sm text-muted-foreground">
                   Records joins, leaves, message counts, voice duration, command
-                  names, and invite use. Message content and attachments are
-                  never stored.
+                  names, and invite use. Saved history stays available when you
+                  pause collection.
                 </span>
               </span>
               <Switch
@@ -582,33 +581,6 @@ export function DashboardAnalyticsSettings({
                 onCheckedChange={(enabled) => onChange({ ...draft, enabled })}
                 aria-label="Collect server analytics"
               />
-            </label>
-            <label className="flex flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-4">
-              <span>
-                <strong>Data retention</strong>
-                <span className="mt-0.5 block text-sm text-muted-foreground">
-                  Delete recorded analytics after 1 to 1,095 days (up to 3
-                  years).
-                </span>
-              </span>
-              <span className="flex items-center gap-2">
-                <Input
-                  aria-label="Analytics retention days"
-                  aria-invalid={
-                    draft.retentionDays < 1 || draft.retentionDays > 1095
-                  }
-                  className="h-10 w-24 rounded-md border border-input bg-background px-3 text-sm"
-                  inputMode="numeric"
-                  value={draft.retentionDays || ""}
-                  disabled={disabled}
-                  onChange={(event) => {
-                    const value = event.currentTarget.value;
-                    if (/^\d*$/.test(value))
-                      onChange({ ...draft, retentionDays: Number(value) });
-                  }}
-                />
-                <span className="text-sm text-muted-foreground">days</span>
-              </span>
             </label>
             <label className="flex flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-4">
               <span>

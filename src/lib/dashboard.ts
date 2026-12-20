@@ -193,7 +193,6 @@ export type GuildData = {
     mentionLinksEnabled: boolean;
     publicShowcaseEnabled: boolean;
     analyticsEnabled: boolean;
-    analyticsRetentionDays: number;
     showcase?: {
       tags: string[];
       description?: string | null;

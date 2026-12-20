@@ -5,6 +5,7 @@ const nextConfig = {
   async headers() {
     return [
       "/dashboard/:path*",
+      "/profile/:path*",
       "/api/dashboard/:path*",
       "/api/auth/:path*",
     ].map((source) => ({

@@ -8,6 +8,7 @@ import {
   LogOut,
   Menu,
   Settings,
+  UserRound,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -100,6 +101,15 @@ function AccountMenu({
           <DropdownMenuItem asChild className={itemClassName}>
             <PublicNavLink href="/dashboard" onNavigate={onNavigate}>
               <LayoutGrid /> Your servers
+            </PublicNavLink>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild className={itemClassName}>
+            <PublicNavLink
+              href="/profile"
+              prefetch={false}
+              onNavigate={onNavigate}
+            >
+              <UserRound /> Your profile
             </PublicNavLink>
           </DropdownMenuItem>
           <DropdownMenuItem asChild className={itemClassName}>
