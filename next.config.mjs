@@ -20,7 +20,7 @@ const nextConfig = {
   },
   reactStrictMode: true,
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: { agentUpgrade: false, mcpServer: false },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "cdn.discordapp.com" }],
   },
