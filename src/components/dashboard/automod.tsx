@@ -605,7 +605,7 @@ export function DashboardAutoMod({
                                         confirmation: {
                                           title: "Remove this rule?",
                                           detail: rule.native
-                                            ? "Samy will also ask Discord to delete its copy of this rule."
+                                            ? "Samy will ask Discord to delete its rule or turn it off if it stays in Discord."
                                             : "This removes the rule from your server’s AutoMod settings.",
                                           label: "Remove rule",
                                           danger: true,
