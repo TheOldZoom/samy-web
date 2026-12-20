@@ -8,7 +8,8 @@ import {
   UserRoundPlus,
   Users,
 } from "lucide-react";
-import { CommunityMarquee, CountUp } from "@/components/home/community-motion";
+import { CommunityMarquee } from "@/components/home/community-motion";
+import Counter from "@/components/ui/counter";
 import { DotWave } from "@/components/home/dot-wave";
 import { FaqList } from "@/components/faq/list";
 import { HomeFeatures } from "@/components/home/features";
@@ -64,11 +65,11 @@ async function HomeCommunities() {
           <p className="text-center text-[15px] font-medium text-muted-foreground sm:text-[17px]">
             Powering{" "}
             <strong className="font-bold text-white">
-              <CountUp value={stats.data.aggregateMemberCount} />
+              <Counter value={stats.data.aggregateMemberCount} />
             </strong>{" "}
             members across{" "}
             <strong className="font-bold text-white">
-              <CountUp value={stats.data.serverCount} />
+              <Counter value={stats.data.serverCount} />
             </strong>{" "}
             communities
           </p>
@@ -98,7 +99,7 @@ async function HomeCommunities() {
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-semibold">{name}</p>
                     <p className="text-[13px] text-muted-foreground">
-                      {memberCount.toLocaleString("en")} members
+                      <Counter value={memberCount} /> members
                     </p>
                   </div>
                 </>

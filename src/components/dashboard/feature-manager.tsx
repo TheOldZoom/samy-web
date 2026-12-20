@@ -1,5 +1,6 @@
 "use client";
 
+import Counter from "@/components/ui/counter";
 import { useState } from "react";
 import {
   Blocks,
@@ -208,8 +209,10 @@ function ModuleDirectory({
           role="status"
           className="text-sm tabular-nums text-muted-foreground"
         >
-          {features.modules.filter(({ available }) => available).length} of{" "}
-          {features.modules.length} active
+          <Counter
+            value={features.modules.filter(({ available }) => available).length}
+          />{" "}
+          of <Counter value={features.modules.length} /> active
         </span>
       </div>
       {grouped.map((group) => (

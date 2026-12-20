@@ -1,5 +1,6 @@
 "use client";
 
+import Counter from "@/components/ui/counter";
 import { useState, useTransition } from "react";
 import Image from "next/image";
 import { DashboardPageHeader } from "./panel";
@@ -177,7 +178,7 @@ export function DashboardServerPicker({
                             </CardTitle>
                             {installation === "installed" && (
                               <p className="text-sm text-muted-foreground">
-                                {memberCount.toLocaleString("en")} members
+                                <Counter value={memberCount} /> members
                               </p>
                             )}
                           </CardHeader>
@@ -189,9 +190,13 @@ export function DashboardServerPicker({
                           >
                             {installation !== "installed" && (
                               <p className="text-sm text-muted-foreground">
-                                {memberCount > 0
-                                  ? `${memberCount.toLocaleString("en")} members`
-                                  : "Member count unavailable"}
+                                {memberCount > 0 ? (
+                                  <>
+                                    <Counter value={memberCount} /> members
+                                  </>
+                                ) : (
+                                  "Member count unavailable"
+                                )}
                               </p>
                             )}
                           </CardContent>

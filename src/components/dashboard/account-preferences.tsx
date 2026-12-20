@@ -183,7 +183,12 @@ export function AccountPreferences({
       }}
     >
       {fields.map(({ key, title, description, list }) => (
-        <DashboardPanel key={key} title={title} description={description}>
+        <DashboardPanel
+          key={key}
+          headingId={key}
+          title={title}
+          description={description}
+        >
           <div className="grid justify-items-start gap-3">
             {settings ? (
               <SearchableSelect
@@ -268,6 +273,7 @@ export function AccountPreferences({
       )}
       {settings && !selected.profile && (
         <DashboardPanel
+          headingId="profile-preferences"
           title="Profile preferences"
           description="Profile preferences are temporarily unavailable."
         >
@@ -282,6 +288,7 @@ export function AccountPreferences({
       )}
       {selected.profile && (
         <DashboardPanel
+          headingId="profile-preferences"
           title="Profile preferences"
           description="Anyone can view your profile. Choose which details to share."
         >

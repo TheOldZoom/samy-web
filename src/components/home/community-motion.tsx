@@ -7,39 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { useInView, useReducedMotion } from "framer-motion";
-import NumberFlow from "@number-flow/react";
 import { cn } from "@/lib/utils";
-
-export function CountUp({ value }: { value: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const visible = useInView(ref, { once: true });
-  const reduced = useReducedMotion();
-  const [fromStart, setFromStart] = useState(false);
-
-  useEffect(() => {
-    if (!visible || reduced) return;
-    const frame = requestAnimationFrame(() => setFromStart(true));
-    return () => cancelAnimationFrame(frame);
-  }, [visible, reduced]);
-
-  return (
-    <span ref={ref} className="relative inline-block tabular-nums">
-      <span className="invisible" aria-hidden>
-        {value.toLocaleString("en")}
-      </span>
-      <span className="sr-only">{value.toLocaleString("en")}</span>
-      <NumberFlow
-        aria-hidden
-        className="absolute inset-0"
-        value={visible && !reduced && !fromStart ? 0 : value}
-        animated={!reduced}
-        locales="en"
-        transformTiming={{ duration: 500 }}
-      />
-    </span>
-  );
-}
 
 const itemWidth = 242;
 const itemGap = 22;

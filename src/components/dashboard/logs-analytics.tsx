@@ -1,5 +1,6 @@
 "use client";
 
+import Counter from "@/components/ui/counter";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -14,10 +15,7 @@ import { DashboardConfirm } from "./confirm";
 import { DashboardPanel } from "./panel";
 import { DashboardSettingsForm } from "./settings-form";
 import { Field, FieldGroup, FieldLabel } from "../ui/field";
-import {
-  DashboardInvitesLoading,
-  DashboardLogsLoading,
-} from "./skeletons";
+import { DashboardInvitesLoading, DashboardLogsLoading } from "./skeletons";
 
 type LogSettings = {
   defaultChannelId: string | null;
@@ -492,8 +490,9 @@ export function DashboardInvites({ guildId }: { guildId: string }) {
                 )}
               </span>
               <span>
-                {row.stillInServer} still · {row.totalJoins} total · {row.left}{" "}
-                left
+                <Counter value={row.stillInServer} /> still ·{" "}
+                <Counter value={row.totalJoins} /> total ·{" "}
+                <Counter value={row.left} /> left
               </span>
             </div>
           ))

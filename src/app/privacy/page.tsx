@@ -30,7 +30,8 @@ export default function Privacy() {
           name, username, avatar, banner, and accent color for your profile.
           Your profile is public after you sign in. Activity totals are shared
           by default. Account settings lets you hide individual totals and
-          choose whether to share your birthday.
+          choose whether to share your birthday. Visitors can see your timezone
+          and local time if you enable sharing in Profile preferences.
         </p>
         <p>
           Profile totals use recorded activity from servers with analytics

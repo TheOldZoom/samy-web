@@ -1,3 +1,4 @@
+import Counter from "@/components/ui/counter";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Users } from "lucide-react";
@@ -116,7 +117,7 @@ export function ServerListingCard({
             )}
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            {memberCount.toLocaleString("en")} members
+            <Counter value={memberCount} /> members
           </p>
         </CardHeader>
         <CardContent className="grid flex-1 content-start gap-3 px-4 pb-4">

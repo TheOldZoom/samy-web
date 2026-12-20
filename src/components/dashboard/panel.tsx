@@ -81,11 +81,14 @@ export function DashboardPanel({
   actions,
   children,
   className,
+  headingId,
 }: PanelHeaderProps & {
   children: ReactNode;
   className?: string;
+  headingId?: string;
 }) {
-  const id = useId();
+  const generatedId = useId();
+  const id = headingId ?? generatedId;
 
   return (
     <section className={cn("panel", className)} aria-labelledby={id}>

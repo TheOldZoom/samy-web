@@ -1,3 +1,4 @@
+import Counter from "@/components/ui/counter";
 import Form from "next/form";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Search } from "lucide-react";
@@ -119,7 +120,7 @@ export function ServerShowcase({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <h2 className="text-lg font-semibold">
-          {matches.length.toLocaleString("en")}{" "}
+          <Counter value={matches.length} />{" "}
           {matches.length === 1 ? "server" : "servers"}
         </h2>
         <nav className="flex flex-wrap gap-1" aria-label="Sort servers">

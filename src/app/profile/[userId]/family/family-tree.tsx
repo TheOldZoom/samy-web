@@ -1,5 +1,6 @@
 "use client";
 
+import Counter from "@/components/ui/counter";
 import {
   useCallback,
   useLayoutEffect,
@@ -520,8 +521,9 @@ export function FamilyTree({ tree }: { tree: WebsiteFamily }) {
             ))}
           </ul>
           <p>
-            {tree.members.length} people <span aria-hidden>·</span>{" "}
-            {layout.generationCount} generation
+            <Counter value={tree.members.length} /> people{" "}
+            <span aria-hidden>·</span>{" "}
+            <Counter value={layout.generationCount} /> generation
             {layout.generationCount === 1 ? "" : "s"}
           </p>
           <a href="#family-relationships" className="site-link">

@@ -1,5 +1,6 @@
 "use client";
 
+import Counter from "@/components/ui/counter";
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import {
   ArrowDownRight,
@@ -78,8 +79,6 @@ import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 const ranges = [7, 30, 90, 180, 365, 730];
 const count = (value: number) => formatCount.format(value);
 const minutes = (value: number) => formatMinutes.format(value);
-const signed = (value: number) =>
-  new Intl.NumberFormat("en-US", { signDisplay: "exceptZero" }).format(value);
 const compact = new Intl.NumberFormat("en-US", {
   notation: "compact",
   maximumFractionDigits: 1,
@@ -143,7 +142,7 @@ export function DashboardOverview({ data }: { data: GuildData }) {
               <span className="max-w-full truncate">{guild.name}</span>
               <span className="inline-flex items-center gap-1.5">
                 <UsersRound aria-hidden className="size-4" />
-                {count(guild.memberCount)} members
+                <Counter value={guild.memberCount} /> members
               </span>
               {config.lockdownActive && (
                 <Badge variant="destructive">Lockdown active</Badge>
@@ -329,25 +328,30 @@ function ActivityTotals({ summary }: { summary: AnalyticsSummary }) {
   const cards = [
     {
       label: "Messages sent",
-      value: count(totals.messages),
+      value: <Counter value={totals.messages} />,
       icon: MessageSquare,
       detail: `${count(totals.messageAuthors)} unique ${totals.messageAuthors === 1 ? "author" : "authors"}`,
     },
     {
       label: "Net member change",
-      value: signed(net),
+      value: <Counter value={net} format={{ signDisplay: "exceptZero" }} />,
       icon: NetIcon,
       detail: `${count(totals.joins)} joined, ${count(totals.leaves)} left`,
     },
     {
       label: "Voice minutes",
-      value: minutes(totals.voiceSeconds / 60),
+      value: (
+        <Counter
+          value={totals.voiceSeconds / 60}
+          format={{ maximumFractionDigits: 1 }}
+        />
+      ),
       icon: Clock3,
       detail: `${count(totals.voiceJoins)} voice ${totals.voiceJoins === 1 ? "join" : "joins"}`,
     },
     {
       label: "Commands used",
-      value: count(totals.commands),
+      value: <Counter value={totals.commands} />,
       icon: Terminal,
       detail: summary.topCommands[0]
         ? `Top command /${summary.topCommands[0].command}`
@@ -592,7 +596,7 @@ function ActivityBreakdown({ summary }: { summary: AnalyticsSummary }) {
             >
               <dt className="text-muted-foreground">{label}</dt>
               <dd className="font-medium tabular-nums">
-                {count(Number(total))}
+                <Counter value={Number(total)} />
               </dd>
             </div>
           ))}
@@ -618,7 +622,12 @@ function ActivityBreakdown({ summary }: { summary: AnalyticsSummary }) {
   );
 }
 
-type RankingItem = { id: string; label: string; value: string; href?: string };
+type RankingItem = {
+  id: string;
+  label: string;
+  value: React.ReactNode;
+  href?: string;
+};
 
 function ActivityRankings({
   guildId,
@@ -638,7 +647,7 @@ function ActivityRankings({
           id: row.channelId,
           label: row.channelName ? `#${row.channelName}` : row.channelId,
           href: channelLink(row.channelId),
-          value: count(row.count),
+          value: <Counter value={row.count} />,
         }))}
       />
       <Ranking
@@ -648,7 +657,12 @@ function ActivityRankings({
           id: row.channelId,
           label: row.channelName ?? row.channelId,
           href: channelLink(row.channelId),
-          value: minutes(row.seconds / 60),
+          value: (
+            <Counter
+              value={row.seconds / 60}
+              format={{ maximumFractionDigits: 1 }}
+            />
+          ),
         }))}
       />
       <Ranking
@@ -657,7 +671,7 @@ function ActivityRankings({
         items={summary.topCommands.map((row) => ({
           id: row.command,
           label: `/${row.command}`,
-          value: count(row.count),
+          value: <Counter value={row.count} />,
         }))}
       />
       <Ranking
@@ -667,7 +681,7 @@ function ActivityRankings({
           id: row.userId,
           label: row.displayName ?? row.userId,
           href: `https://discord.com/users/${row.userId}`,
-          value: count(row.count),
+          value: <Counter value={row.count} />,
         }))}
       />
     </div>

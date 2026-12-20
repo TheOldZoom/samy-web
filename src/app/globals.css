@@ -116,6 +116,8 @@
 }
 
 @theme {
+  --animate-counter-roll: counter-roll 2s cubic-bezier(0.24, 0.72, 0.2, 1)
+    both;
   --animate-twinkle: twinkle var(--star-period, 6s) ease-in-out infinite
     alternate;
   --animate-starlight: starlight var(--light-period, 12s) ease-in-out infinite
@@ -126,6 +128,12 @@
   --animate-wave: wave 7s ease-in-out infinite alternate;
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.17s ease-in;
+
+  @keyframes counter-roll {
+    to {
+      transform: translateY(-10em);
+    }
+  }
 
   @keyframes twinkle {
     from {

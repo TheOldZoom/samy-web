@@ -1,5 +1,6 @@
 "use client";
 
+import Counter from "@/components/ui/counter";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useSelectedLayoutSegment } from "next/navigation";
@@ -58,7 +59,10 @@ function SettingsNav({
       {categoryOrder.map(([categoryKey, category]) => {
         const categorySections = Object.entries(sections)
           .filter(([, section]) => section.category === categoryKey)
-          .map(([key, value]) => [key, value] as [Section, (typeof sections)[Section]]);
+          .map(
+            ([key, value]) =>
+              [key, value] as [Section, (typeof sections)[Section]],
+          );
 
         if (categorySections.length === 0) return null;
 
@@ -116,7 +120,9 @@ export function GuildIdentity({ guild }: { guild: GuildData["guild"] }) {
       )}
       <div>
         <strong>{guild.name}</strong>
-        <p>{guild.memberCount.toLocaleString("en")} members</p>
+        <p>
+          <Counter value={guild.memberCount} /> members
+        </p>
       </div>
     </div>
   );

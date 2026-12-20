@@ -1,5 +1,6 @@
 "use client";
 
+import Counter from "@/components/ui/counter";
 import { useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { FileText, Layers3, Plus, Sparkles, Trash2 } from "lucide-react";
@@ -328,7 +329,8 @@ export function MessageBuilder({
                       Scripting reference
                     </Link>
                     <span className="tabular-nums">
-                      {builder.script.length}/{maxScriptLength} characters
+                      <Counter value={builder.script.length} />/
+                      <Counter value={maxScriptLength} /> characters
                     </span>
                   </FieldDescription>
                 </Field>
