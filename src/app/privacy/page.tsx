@@ -30,12 +30,20 @@ export default function Privacy() {
           name, username, avatar, banner, and accent color for your profile.
           Your profile is public after you sign in. Activity totals are shared
           by default. Account settings lets you hide individual totals and
-          choose whether to share your birthday and family details.
+          choose whether to share your birthday.
         </p>
         <p>
           Profile totals use recorded activity from servers with analytics
           enabled at the time. Samy keeps those records when collection is
           paused or Samy leaves a server.
+        </p>
+        <h2>Family trees</h2>
+        <p>
+          Family trees are public for Samy website profiles. They show marriages
+          and adoptions recorded through the Discord bot. A tree can include
+          relatives who have never signed in to Samy. Their stored Discord
+          username and avatar appear in the tree. Their profile is linked after
+          they sign in.
         </p>
         <h2>Member verification and risk review</h2>
         <p>

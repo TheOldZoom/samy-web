@@ -205,6 +205,11 @@ export default async function ProfilePage({
                   ),
                 )}
               </dl>
+              <Button asChild variant="outline" size="sm" className="mt-3">
+                <Link href={`/profile/${profile.id}/family`} prefetch={false}>
+                  View family tree
+                </Link>
+              </Button>
             </section>
           )}
         </div>

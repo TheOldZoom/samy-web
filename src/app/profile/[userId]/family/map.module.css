@@ -1,0 +1,207 @@
+.frame {
+  --adoption: #6acafa;
+  --marriage: #f881ae;
+  --owner: #ffcf62;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+}
+
+.stage {
+  position: relative;
+}
+.viewport {
+  position: relative;
+  height: clamp(360px, 65svh, 720px);
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 16px 16px 0 0;
+}
+.viewport:focus-visible {
+  outline-offset: -3px;
+}
+.viewport[data-dragging="true"] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.routes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.station {
+  position: absolute;
+  transform: translate(-50%, -39px);
+  width: 134px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: 10px;
+}
+.station:focus-visible {
+  outline-offset: 3px;
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border: 2px solid #6e6e7b;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--foreground);
+}
+.marker > span {
+  border-color: transparent;
+}
+.station[data-owner="true"] .marker {
+  border: 3px solid var(--owner);
+}
+.station[data-selected="true"] .marker {
+  outline: 1px solid var(--foreground);
+  outline-offset: 4px;
+}
+.station[data-owner="true"][data-selected="true"] .marker {
+  outline-color: #ffcf6260;
+}
+.station:hover .marker {
+  border-color: var(--foreground);
+}
+
+.name {
+  max-width: 100%;
+  padding: 0 4px;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 8px #000,
+    0 0 8px #000;
+}
+
+.controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  cursor: pointer;
+}
+.controls button + button {
+  border-top: 1px solid var(--border);
+}
+.controls button:hover {
+  background: var(--accent);
+}
+.controls button:focus-visible {
+  outline-offset: -3px;
+}
+.controls svg {
+  width: 17px;
+  height: 17px;
+}
+
+.overview {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.swatch {
+  width: 20px;
+  border-top: 2px dashed var(--adoption);
+}
+.swatch[data-kind="marriage"] {
+  border-top: 2px solid var(--marriage);
+}
+
+.selection {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  max-width: calc(100% - 32px);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.selection a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 40rem) {
+  .controls {
+    top: 10px;
+    right: 10px;
+  }
+  .overview {
+    display: none;
+  }
+  .selection {
+    bottom: 10px;
+    left: 10px;
+  }
+  .statusbar {
+    padding-inline: 12px;
+  }
+}

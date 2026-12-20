@@ -17,7 +17,6 @@ export const sharingLabels = {
   shareVoice: activityLabels.voiceSeconds,
   shareCommands: activityLabels.commands,
   shareBirthday: "Birthday",
-  shareFamily: "Family details",
 } as const;
 
 export type ProfilePreferences = Record<keyof typeof sharingLabels, boolean>;
@@ -32,4 +31,25 @@ export type WebsiteProfile = Session["user"] & {
   activity?: Partial<Record<keyof typeof activityLabels, number>>;
   birthday?: Birthday | null;
   family?: Record<"spouses" | "parents" | "children", FamilyGroup>;
+};
+
+export type FamilyMember = Pick<
+  WebsiteProfile,
+  "id" | "username" | "displayName" | "avatar"
+> & {
+  generation: number;
+  hasProfile: boolean;
+};
+
+export type FamilyEdge = {
+  from: string;
+  to: string;
+  type: "adoption" | "marriage";
+};
+
+export type WebsiteFamily = {
+  rootId: string;
+  members: FamilyMember[];
+  edges: FamilyEdge[];
+  limitReached: boolean;
 };
