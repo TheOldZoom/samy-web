@@ -159,7 +159,7 @@
   },
   {
     "name": "config",
-    "description": "Configure this server.",
+    "description": "Open this server’s Samy dashboard.",
     "category": "server",
     "options": [],
     "permissions": null,

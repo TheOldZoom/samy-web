@@ -1,4 +1,4 @@
-export type ModerationJob = {
+export type ModerationJob<T = unknown> = {
   jobId: string;
   label: string;
   status: "queued" | "running" | "completed" | "failed";
@@ -8,6 +8,8 @@ export type ModerationJob = {
   etaSeconds: number | null;
   error: string | null;
   message: string | null;
+  detail?: string | null;
+  result?: T;
 };
 
 function wait(milliseconds: number) {
@@ -24,6 +26,7 @@ export function moderationJobProgress(job: ModerationJob) {
     job.total > 0
       ? `${job.completed} of ${job.total} permission changes complete.`
       : "Preparing permission changes…";
+  if (job.detail) return `${job.label}: ${progress} ${job.detail}`;
   const eta =
     job.etaSeconds === null
       ? "Estimating time remaining…"
@@ -33,7 +36,7 @@ export function moderationJobProgress(job: ModerationJob) {
   return `${job.label}: ${progress} ${eta}`;
 }
 
-export async function waitForModerationJob(
+export async function waitForModerationJob<T = unknown>(
   guildId: string,
   jobId: string,
   onProgress: (message: string) => void,
@@ -44,7 +47,7 @@ export async function waitForModerationJob(
       { cache: "no-store" },
     );
     const result = (await response.json()) as {
-      data?: ModerationJob;
+      data?: ModerationJob<T>;
       error?: { message?: string };
     };
     if (!response.ok || !result.data)

@@ -13,6 +13,9 @@ import {
 import { DashboardWelcomeSettings } from "./welcome-settings";
 import type { DashboardFeatures } from "@/lib/dashboard-features";
 import { DashboardBirthdays } from "./birthdays";
+import { DashboardConfessions } from "./confessions";
+import { DashboardReports } from "./reports";
+import { ModeratorRoles } from "./moderator-roles";
 import { DashboardInvokeMessages } from "./invoke-messages";
 import { DashboardPageHeader } from "./panel";
 import { DashboardShowcase } from "./showcase";
@@ -172,9 +175,14 @@ export function DashboardEditor({
       />
     ),
     birthdays: <DashboardBirthdays data={data} busy={busy} commit={commit} />,
+    confessions: <DashboardConfessions data={data} busy={busy} commit={commit} />,
+    reports: <DashboardReports data={data} busy={busy} commit={commit} />,
     invoke: <DashboardInvokeMessages data={data} busy={busy} commit={commit} />,
     moderation: (
-      <ModerationSettings data={data} busy={busy} commitBatch={commitBatch} />
+      <div className="grid min-w-0 gap-4">
+        <ModeratorRoles data={data} busy={busy} commit={commit} />
+        <ModerationSettings data={data} busy={busy} commitBatch={commitBatch} />
+      </div>
     ),
     verification: (
       <DashboardVerification data={data} busy={busy} commit={commit} />

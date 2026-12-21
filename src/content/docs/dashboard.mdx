@@ -7,7 +7,7 @@ The [dashboard](/dashboard) brings Samy's current server settings into one place
 
 ## Sign in and choose a server
 
-Sign in with Discord. Samy lists servers where your account has Manage Server or Administrator permission. Choose **Manage** to open a server. Use **Add Samy** to open Discord with that server selected, then use **Check again** after installing. If a server is missing from the list, check your Discord permissions.
+Sign in with Discord. Samy lists servers where your account has Manage Server or Administrator permission. Choose **Manage** to open a server, or use `/config` in Discord for a direct link to that server’s dashboard. Use **Add Samy** to open Discord with that server selected, then use **Check again** after installing. If a server is missing from the list, check your Discord permissions.
 
 The **Overview** links to settings that need attention, including deleted channels or roles. When you edit settings, the bar at the bottom applies all changes on the current page with **Save changes** or restores saved values with **Discard**.
 
@@ -17,7 +17,7 @@ Use **General** to manage analytics. Open **Mention Links** to choose platforms 
 
 ## Modules
 
-Open **Modules** to see which features are active. A module keeps its settings when you turn it off. Activation and settings changes take effect without restarting Samy. You need Administrator permission to change Moderation or Verification activation.
+Open **Modules** to see which features are active. A module keeps its settings when you turn it off. Activation and settings changes take effect without restarting Samy. You need Administrator permission to change Moderation, Verification, Confessions, or Message Reports activation. The settings links open the feature’s dashboard page. Use the Server Logs module switch to pause all log categories while keeping their destinations and individual settings.
 
 Open **Member messages** to edit welcome and leave channel messages, welcome DMs, and boost announcements. Use **Sticky Messages** to configure the message Samy reposts after channel activity.
 
@@ -46,6 +46,10 @@ If you navigate away from a dashboard editor with unsaved changes, choose whethe
 ## Moderation settings
 
 Use **Moderation** to set up mute roles and jail, and **Lockdown** to choose channels, categories, and roles as targets. **Clear all targets** only changes the draft; use **Save changes** to apply it or **Discard** to restore saved targets. These settings require Administrator. Jail setup changes channel permission overwrites. Saving moderation settings requires Samy to have the corresponding Discord permissions.
+
+## Message reports
+
+Open **Reports** to enable Discord’s **Report Message** action. Select an existing text channel or create a private `#reports` channel. Samy preselects the Moderator Roles saved under **Moderation**, and you can edit that selection before creating the channel. Save the channel before sending a test notice. Moderators use the notices in Discord to review reports, dismiss them, or remove the original messages.
 
 ## Review cases
 

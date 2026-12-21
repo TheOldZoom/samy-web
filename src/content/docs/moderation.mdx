@@ -9,9 +9,17 @@ Samy gives staff quick commands for everyday actions and keeps records they can 
 
 Use `/warn`, `/ban`, `/kick`, `/mute`, and `/purge` when you need to act. `/cases` and `/warnings` show the history Samy has recorded. Search the [command directory](/commands) for exact options, cooldowns, and permissions.
 
-## Configure moderation roles
+## Moderator Roles
 
-An Administrator can set up image mute and reaction mute roles through `/config` or the [dashboard](/dashboard). Setup may create a role and apply permission overwrites to channels. Make sure Samy can manage the selected role and channels.
+In **Dashboard → Moderation**, an administrator can save roles that grant access to Samy’s moderation commands. Members still need to meet any saved command restrictions and have access to affected channels. `/nuke` requires Administrator.
+
+Select **Sync Discord commands** after adding or removing roles, or after changing command restrictions. Sync uses the authorization from your Discord sign-in. If your session predates command sync, sign in again. The dashboard shows the result for each command. Some channel restrictions and existing Discord overrides can prevent a command from being synced.
+
+Moderator Roles also let members review confessions and reports in Discord when they have access to the review channel. Deleting a reported message requires access to the original channel and permission for Samy to delete the message.
+
+## Image and reaction mute roles
+
+An Administrator can set up image mute and reaction mute roles under **Moderation** in the [dashboard](/dashboard). Setup may create a role and apply permission overwrites to channels. Make sure Samy can manage the selected role and channels.
 
 ## Jail setup
 
@@ -19,4 +27,4 @@ Jail uses a role and a text channel. Setup changes channel permission overwrites
 
 ## Lockdown targets
 
-Choose the channels, categories, and roles affected by lockdown in `/config lockdown` or the dashboard. Adding a target does not start a lockdown. Review the target list before using a lockdown command.
+Choose the channels, categories, and roles affected by lockdown under **Lockdown** in the dashboard. Review the target list before using a lockdown command.

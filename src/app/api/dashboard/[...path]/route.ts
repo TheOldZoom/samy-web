@@ -34,6 +34,8 @@ async function handler(
     (path.length === 3 &&
       ![
         "settings",
+        "reports-setup",
+        "command-sync",
         "features",
         "automod",
         "messages",
@@ -67,6 +69,8 @@ async function handler(
         : resource &&
             [
               "messages",
+              "reports-setup",
+              "command-sync",
               "preview",
               "birthdays-preview",
               "birthdays-test",
@@ -94,7 +98,9 @@ async function handler(
 
   let body: string | undefined;
   if (method !== "GET") {
-    body = await request.text();
+    body = resource === "command-sync"
+      ? JSON.stringify({ accessToken: session.accessToken })
+      : await request.text();
     if (body.length > 100_000) return dashboardError("Request too large", 413);
   }
   const query = method === "GET" ? request.nextUrl.searchParams.toString() : "";

@@ -4,6 +4,12 @@ import Counter from "@/components/ui/counter";
 import { useState } from "react";
 import {
   Blocks,
+  ChartNoAxesColumnIncreasing,
+  ClipboardList,
+  DoorOpen,
+  Hand,
+  MessageSquareLock,
+  ScrollText,
   Cake,
   ChevronRight,
   Heart,
@@ -53,21 +59,39 @@ const moduleIcons = {
   mail: Mail,
   sparkles: Sparkles,
   pin: Pin,
+  chart: ChartNoAxesColumnIncreasing,
+  report: ClipboardList,
+  door: DoorOpen,
+  hand: Hand,
+  "message-lock": MessageSquareLock,
+  scroll: ScrollText,
 };
 const groups = [
   {
     label: "Messages",
-    ids: ["welcome-dms", "boost-thanks", "sticky-messages", "mention-links"],
+    ids: [
+      "welcome",
+      "leave",
+      "welcome-dms",
+      "boost-thanks",
+      "sticky-messages",
+      "mention-links",
+    ],
     iconStyle: "bg-[#78c9f51a] text-[var(--chart-voice)]",
   },
   {
     label: "Community",
-    ids: ["invites", "bumping", "birthdays", "family", "afk"],
+    ids: ["showcase", "bumping", "birthdays", "confessions", "family", "afk"],
     iconStyle: "bg-[#afa2ff1a] text-[var(--chart-activity)]",
   },
   {
+    label: "Activity",
+    ids: ["server-logs", "analytics", "invites"],
+    iconStyle: "bg-accent text-foreground",
+  },
+  {
     label: "Moderation",
-    ids: ["moderation", "automod", "verification"],
+    ids: ["moderation", "automod", "verification", "reports"],
     iconStyle: "bg-[#ffb1871a] text-[var(--chart-moderation)]",
   },
 ];
@@ -78,7 +102,12 @@ const filters = [
 ] as const;
 
 function moduleSettingsHref(guildId: string, module: DashboardModule) {
-  if (module.id === "welcome-dms" || module.id === "boost-thanks")
+  if (
+    module.id === "welcome" ||
+    module.id === "leave" ||
+    module.id === "welcome-dms" ||
+    module.id === "boost-thanks"
+  )
     return welcomeSettingsHref(guildId, module.id);
   return module.settings && Object.hasOwn(sections, module.settings)
     ? sectionHref(guildId, module.settings as Section)

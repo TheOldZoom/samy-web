@@ -6,6 +6,7 @@ import {
   LockKeyhole,
   Mail,
   MessageSquare,
+  MessageSquareLock,
   Pin,
   Settings2,
   Blocks,
@@ -85,6 +86,12 @@ export const sections = {
     detail: "Configure birthday announcements, channels, and roles.",
     category: "community",
   },
+  confessions: {
+    label: "Confessions",
+    icon: MessageSquareLock,
+    detail: "Set up anonymous submissions, approval, and cooldowns.",
+    category: "community",
+  },
   invoke: {
     label: "Invoke messages",
     icon: Mail,
@@ -107,6 +114,12 @@ export const sections = {
     label: "Verification",
     icon: ShieldCheck,
     detail: "Set up member verification and choose when to alert moderators.",
+    category: "moderation",
+  },
+  reports: {
+    label: "Reports",
+    icon: ClipboardList,
+    detail: "Choose where Samy sends message reports.",
     category: "moderation",
   },
   cases: {
@@ -205,6 +218,7 @@ export type GuildData = {
     leave: ConfiguredMessage[];
     invoke: ConfiguredInvokeMessage[];
     moderation: {
+      moderatorRoleIds?: string[];
       imageMuteRoleId: string | null;
       reactionMuteRoleId: string | null;
       jailRoleId: string | null;
@@ -226,6 +240,18 @@ export type GuildData = {
       channelId: string | null;
       roleId: string | null;
       message: string | null;
+    };
+    confessions?: {
+      enabled: boolean;
+      mode: "APPROVAL" | "AUTOMATIC";
+      publicChannelId: string | null;
+      reviewChannelId: string | null;
+      cooldownSeconds: number;
+      createThreads: boolean;
+    };
+    reports?: {
+      reportsEnabled: boolean;
+      reportChannelId: string | null;
     };
     lockdownChannels: string[];
     lockdownCategories: string[];

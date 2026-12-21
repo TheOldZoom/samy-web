@@ -248,8 +248,7 @@ export function DashboardLogs({
           >
             <p className="text-sm text-muted-foreground">
               Setup replaces existing channel choices and keeps existing
-              permissions. New categories are private. You can also run{" "}
-              <code>/config logs setup</code>.
+              permissions. New categories are private.
             </p>
             {dirty && (
               <p className="text-sm text-muted-foreground">

@@ -17,7 +17,10 @@ export async function GET(request: NextRequest) {
   url.searchParams.set("client_id", id);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("redirect_uri", callback);
-  url.searchParams.set("scope", "identify guilds");
+  url.searchParams.set(
+    "scope",
+    "identify guilds applications.commands.permissions.update",
+  );
   url.searchParams.set("state", state);
   const response = NextResponse.redirect(url, {
     headers: { "Cache-Control": "private, no-store" },
