@@ -1,6 +1,5 @@
 "use client";
 
-import Counter from "@/components/ui/counter";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useSelectedLayoutSegment } from "next/navigation";
@@ -120,9 +119,7 @@ export function GuildIdentity({ guild }: { guild: GuildData["guild"] }) {
       )}
       <div>
         <strong>{guild.name}</strong>
-        <p>
-          <Counter value={guild.memberCount} /> members
-        </p>
+        <p>{guild.memberCount.toLocaleString("en")} members</p>
       </div>
     </div>
   );

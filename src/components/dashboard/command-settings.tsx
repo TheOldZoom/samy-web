@@ -1,6 +1,5 @@
 "use client";
 
-import Counter from "@/components/ui/counter";
 import { useId, useRef, useState } from "react";
 import { ArrowUpRight, Search, SlidersHorizontal, X } from "lucide-react";
 import type { GuildData } from "@/lib/dashboard";
@@ -200,16 +199,9 @@ export function DashboardCommandSettings({
               role="status"
               className="text-sm tabular-nums text-muted-foreground"
             >
-              {selectedIds.length ? (
-                <>
-                  <Counter value={selectedIds.length} /> selected
-                </>
-              ) : (
-                <>
-                  <Counter value={visible.length} />{" "}
-                  {visible.length === 1 ? "command" : "commands"}
-                </>
-              )}
+              {selectedIds.length
+                ? `${selectedIds.length} selected`
+                : `${visible.length} ${visible.length === 1 ? "command" : "commands"}`}
             </span>
           </div>
           {selectedIds.length > 0 && (

@@ -12,6 +12,7 @@ import {
   type Birthday,
   type ProfilePreferences,
 } from "@/lib/profile";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 
 type Option = { id: string; label: string };
@@ -38,8 +39,6 @@ const months = Array.from({ length: 12 }, (_, index) =>
 const sharingFields = Object.keys(sharingLabels) as Array<
   keyof typeof sharingLabels
 >;
-const selectClassName =
-  "h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm focus-visible:ring-2 focus-visible:ring-ring";
 
 function editableValues(settings: AccountValues | null) {
   return {
@@ -69,9 +68,11 @@ const fields = [
 export function AccountPreferences({
   settings,
   error,
+  section,
 }: {
   settings: Preferences | null;
   error?: string;
+  section: "preferences" | "privacy";
 }) {
   const monthId = useId();
   const dayId = useId();
@@ -170,7 +171,7 @@ export function AccountPreferences({
 
   return (
     <DashboardSettingsForm
-      className="mt-4 grid max-w-lg gap-4"
+      className="grid gap-5"
       dirty={settings !== null && Object.keys(payload).length > 0}
       valid={validBirthday}
       busy={busy}
@@ -182,96 +183,88 @@ export function AccountPreferences({
         setFailure("");
       }}
     >
-      {fields.map(({ key, title, description, list }) => (
+      {section === "preferences" && (
         <DashboardPanel
-          key={key}
-          headingId={key}
-          title={title}
-          description={description}
+          title="Language and region"
+          description="Choose the timezone and language Samy uses for you."
         >
-          <div className="grid justify-items-start gap-3">
-            {settings ? (
-              <SearchableSelect
-                label={title}
-                options={options(list, saved[key])}
-                value={selected[key]}
-                onChange={(value) => change({ [key]: value })}
-                disabled={busy}
-                placeholder={`Choose a ${title.toLowerCase()}`}
-              />
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                This setting is temporarily unavailable.
-              </p>
-            )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {fields.map(({ key, title, description, list }) => (
+              <Field key={key}>
+                <FieldLabel htmlFor={key}>{title}</FieldLabel>
+                <SearchableSelect
+                  id={key}
+                  label={title}
+                  options={options(list, saved[key])}
+                  value={selected[key]}
+                  onChange={(value) => change({ [key]: value })}
+                  disabled={busy || !settings}
+                  placeholder={description}
+                />
+              </Field>
+            ))}
           </div>
         </DashboardPanel>
-      ))}
-      {settings && (
+      )}
+      {section === "preferences" && settings && (
         <DashboardPanel
           title="Birthday"
-          description="Set the month and day Samy uses for birthday announcements."
+          description="Set the date Samy uses for birthday announcements."
         >
-          <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5 text-sm">
-              <label htmlFor={monthId}>Month</label>
-              <select
+          <div className="grid grid-cols-2 gap-3 sm:max-w-md">
+            <Field>
+              <FieldLabel htmlFor={monthId}>Month</FieldLabel>
+              <SearchableSelect
                 id={monthId}
-                className={selectClassName}
+                label="Birthday month"
+                options={months.map((label, index) => ({
+                  id: String(index + 1),
+                  label,
+                }))}
                 value={birthdayMonth}
                 disabled={busy}
-                onChange={(event) => {
-                  const month = event.target.value;
-                  const max = month
-                    ? new Date(Date.UTC(2000, Number(month), 0)).getUTCDate()
-                    : 31;
+                placeholder="Choose month"
+                onChange={(month) => {
+                  const max = new Date(
+                    Date.UTC(2000, Number(month), 0),
+                  ).getUTCDate();
                   change({
                     birthdayMonth: month,
                     birthdayDay: Number(birthdayDay) > max ? "" : birthdayDay,
                   });
                 }}
-              >
-                <option value="">Choose month</option>
-                {months.map((month, index) => (
-                  <option key={month} value={index + 1}>
-                    {month}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="grid gap-1.5 text-sm">
-              <label htmlFor={dayId}>Day</label>
-              <select
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={dayId}>Day</FieldLabel>
+              <SearchableSelect
                 id={dayId}
-                className={selectClassName}
+                label="Birthday day"
+                options={Array.from({ length: lastDay }, (_, index) => ({
+                  id: String(index + 1),
+                  label: String(index + 1),
+                }))}
                 value={birthdayDay}
-                disabled={busy}
-                onChange={(event) =>
-                  change({ birthdayDay: event.target.value })
-                }
-              >
-                <option value="">Choose day</option>
-                {Array.from({ length: lastDay }, (_, index) => (
-                  <option key={index + 1} value={index + 1}>
-                    {index + 1}
-                  </option>
-                ))}
-              </select>
-            </div>
+                disabled={busy || !birthdayMonth}
+                placeholder="Choose day"
+                onChange={(day) => change({ birthdayDay: day })}
+              />
+            </Field>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            disabled={busy || (!birthdayMonth && !birthdayDay)}
-            onClick={() => change({ birthdayMonth: "", birthdayDay: "" })}
-          >
-            Clear birthday
-          </Button>
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busy || (!birthdayMonth && !birthdayDay)}
+              onClick={() => change({ birthdayMonth: "", birthdayDay: "" })}
+            >
+              Clear birthday
+            </Button>
+          </div>
         </DashboardPanel>
       )}
-      {settings && !selected.profile && (
+      {section === "privacy" && settings && !selected.profile && (
         <DashboardPanel
           headingId="profile-preferences"
           title="Profile preferences"
@@ -286,7 +279,7 @@ export function AccountPreferences({
           </Button>
         </DashboardPanel>
       )}
-      {selected.profile && (
+      {section === "privacy" && selected.profile && (
         <DashboardPanel
           headingId="profile-preferences"
           title="Profile preferences"

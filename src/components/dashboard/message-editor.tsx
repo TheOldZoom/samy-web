@@ -25,6 +25,7 @@ export function DashboardMessageEditor({
   valid,
   onSave,
   onClose,
+  withSidebar = true,
 }: {
   title: string;
   description: ReactNode;
@@ -36,6 +37,7 @@ export function DashboardMessageEditor({
   valid: boolean;
   onSave: () => void | Promise<void>;
   onClose: () => void;
+  withSidebar?: boolean;
 }) {
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -63,6 +65,7 @@ export function DashboardMessageEditor({
       dirty={dirty}
       busy={busy}
       valid={valid}
+      withSidebar={withSidebar}
       onDiscard={onClose}
       onSave={onSave}
     >

@@ -168,7 +168,7 @@ export default async function ProfilePage({
             </div>
             {owner && (
               <Button asChild variant="outline" className="justify-self-start">
-                <Link href="/dashboard/settings#profile-preferences">
+                <Link href="/dashboard/settings?tab=privacy#profile-preferences">
                   <Settings data-icon="inline-start" /> Profile preferences
                 </Link>
               </Button>
@@ -277,7 +277,7 @@ export default async function ProfilePage({
                         >
                           <dt>{familyLabels[key]}</dt>
                           <dd className="tabular-nums">
-                            <Counter value={count} />
+                            {count.toLocaleString("en-US")}
                           </dd>
                           {names.length > 0 && (
                             <dd className="col-span-full wrap-anywhere text-muted-foreground">

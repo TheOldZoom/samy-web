@@ -120,9 +120,11 @@ function Toggle({
 export function Cv2Editor({
   containers,
   onChange,
+  thumbnailPlaceholder = "https://example.com/image.png",
 }: {
   containers: Cv2Container[];
   onChange: (next: Cv2Container[]) => void;
+  thumbnailPlaceholder?: string;
 }) {
   function changeContainer(id: string, next: Cv2Container) {
     onChange(
@@ -453,7 +455,7 @@ export function Cv2Editor({
                             inputMode="url"
                             className={inputClass}
                             value={block.thumbnailUrl}
-                            placeholder="https://example.com/image.png"
+                            placeholder={thumbnailPlaceholder}
                             onChange={(event) =>
                               changeBlock(container, {
                                 ...block,

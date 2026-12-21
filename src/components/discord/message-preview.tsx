@@ -20,18 +20,80 @@ const richTextClass = "wrap-anywhere whitespace-pre-wrap";
 
 const sampleMention = "<@100000000000000000>";
 
-function richText(value: string, mentions?: Record<string, string>) {
+function formatTimestamp(value: string) {
+  const match = /^<t:(\d+)(?::([a-zA-Z]))?>$/.exec(value);
+  if (!match) return;
+  const date = new Date(Number(match[1]) * 1000);
+  const style = match[2] ?? "f";
+  if (style === "R") {
+    const seconds = Math.round((date.getTime() - Date.now()) / 1000);
+    const units = [
+      ["year", 31536000],
+      ["month", 2592000],
+      ["week", 604800],
+      ["day", 86400],
+      ["hour", 3600],
+      ["minute", 60],
+    ] as const;
+    const relative = new Intl.RelativeTimeFormat(undefined, {
+      numeric: "auto",
+    });
+    for (const [unit, size] of units)
+      if (Math.abs(seconds) >= size)
+        return relative.format(Math.round(seconds / size), unit);
+    return relative.format(seconds, "second");
+  }
+  const time: Intl.DateTimeFormatOptions = {
+    hour: "numeric",
+    minute: "2-digit",
+  };
+  if (style === "T") time.second = "2-digit";
+  const timeText = date.toLocaleTimeString(undefined, time);
+  if (style === "t" || style === "T") return timeText;
+  if (style === "d")
+    return date.toLocaleDateString(undefined, {
+      month: "2-digit",
+      day: "2-digit",
+      year: "numeric",
+    });
+  const dateText = date.toLocaleDateString(undefined, {
+    weekday: style === "F" ? "long" : undefined,
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+  if (style === "D") return dateText;
+  return `${dateText} ${timeText}`;
+}
+
+function inlineText(value: string, mentions?: Record<string, string>) {
   return value
     .split(
-      /(<@&?\d+>|<t:\d+(?::[a-zA-Z])?>|\*\*[^\n*]+\*\*|(?:^|\n)#{1,3} [^\n]+)/g,
+      /((?<!\\)\[(?:\\.|[^\]\\])+\]\((?:<https?:\/\/[^\s<>]+>|https?:\/\/[^\s<>()]+)\)|<@&?\d+>|<t:\d+(?::[a-zA-Z])?>|(?<!\\)\*\*[^\n*]+\*\*|(?<![\\*])\*[^\n*]+\*(?!\*))/g,
     )
     .map((part, index) => {
+      const link =
+        /^\[((?:\\.|[^\]\\])+)\]\((?:<(https?:\/\/[^\s<>]+)>|(https?:\/\/[^\s<>()]+))\)$/.exec(
+          part,
+        );
+      const url = link?.[2] ?? link?.[3];
+      if (link && url && isPreviewableUrl(url)) {
+        return (
+          <a
+            key={index}
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            className="text-blue-400 underline-offset-2 hover:underline"
+          >
+            {link[1].replace(/\\([^\w\s])/g, "$1")}
+          </a>
+        );
+      }
       const label = /^<@&?\d+>$/.test(part)
         ? (mentions?.[part] ??
           (part === sampleMention ? "@theoldzoom" : undefined))
-        : /^<t:\d+/.test(part)
-          ? new Date(Number(part.split(/[:>]/)[1]) * 1000).toLocaleString()
-          : undefined;
+        : formatTimestamp(part);
       if (label !== undefined) {
         return (
           <span
@@ -45,15 +107,28 @@ function richText(value: string, mentions?: Record<string, string>) {
       if (part.startsWith("**") && part.endsWith("**")) {
         return <strong key={index}>{part.slice(2, -2)}</strong>;
       }
-      if (/^\n?#{1,3} /.test(part)) {
-        return (
-          <strong key={index} className="block text-base leading-5">
-            {part.replace(/^\n?#{1,3} /, "")}
-          </strong>
-        );
+      if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+        return <em key={index}>{part.slice(1, -1)}</em>;
       }
       return part;
     });
+}
+
+function richText(value: string, mentions?: Record<string, string>) {
+  return value.split(/(\n)/).map((line, index) => {
+    const marker = /^(#{1,3}|-#) /.exec(line);
+    if (!marker) return inlineText(line, mentions);
+    const text = inlineText(line.slice(marker[0].length), mentions);
+    return marker[1] === "-#" ? (
+      <small key={index} className="text-xs text-muted-foreground">
+        {text}
+      </small>
+    ) : (
+      <strong key={index} className="text-base leading-5">
+        {text}
+      </strong>
+    );
+  });
 }
 
 function Picture({
@@ -71,16 +146,17 @@ function Picture({
   const imageSize = {
     image: "h-auto max-h-52 w-full rounded-md object-contain",
     thumbnail:
-      "aspect-square h-auto w-16 max-w-[35%] shrink-0 rounded-md object-cover",
+      "aspect-square h-auto w-20 max-w-[35%] shrink-0 rounded-md object-cover",
     icon: "size-5 shrink-0 rounded-full object-cover",
   }[size];
   const picture = (
     <Image
       className={spoiler ? "h-auto w-full rounded-md object-cover" : imageSize}
       src={url}
+      loading={size === "thumbnail" ? "eager" : undefined}
       referrerPolicy="no-referrer"
-      width={size === "image" ? 440 : 64}
-      height={size === "image" ? 208 : 64}
+      width={size === "image" ? 440 : 80}
+      height={size === "image" ? 208 : 80}
       unoptimized
       alt={label}
     />

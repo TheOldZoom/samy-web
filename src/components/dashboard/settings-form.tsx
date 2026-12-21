@@ -58,14 +58,17 @@ function SaveBar({
       <div
         className={cn(
           "site-container grid px-3 @min-[24rem]:px-6 @min-[40rem]:px-10",
-          withSidebar &&
-            "@min-[48rem]:grid-cols-[var(--sidebar-width,14.5rem)_minmax(0,1fr)] @min-[48rem]:gap-6 @min-[64rem]:gap-8",
+          withSidebar
+            ? "@min-[48rem]:grid-cols-[var(--sidebar-width,14.5rem)_minmax(0,1fr)] @min-[48rem]:gap-6 @min-[64rem]:gap-8"
+            : "@min-[64rem]:grid-cols-[12rem_minmax(0,1fr)] @min-[64rem]:gap-7",
         )}
       >
         <Card
           className={cn(
             "pointer-events-auto min-w-0 gap-0 border-input bg-popover p-0 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200",
-            withSidebar ? "@min-[48rem]:col-start-2" : "max-w-lg",
+            withSidebar
+              ? "@min-[48rem]:col-start-2"
+              : "@min-[64rem]:col-start-2",
           )}
           role="group"
           aria-label="Pending dashboard changes"

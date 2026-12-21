@@ -142,7 +142,7 @@ export function DashboardOverview({ data }: { data: GuildData }) {
               <span className="max-w-full truncate">{guild.name}</span>
               <span className="inline-flex items-center gap-1.5">
                 <UsersRound aria-hidden className="size-4" />
-                <Counter value={guild.memberCount} /> members
+                {count(guild.memberCount)} members
               </span>
               {config.lockdownActive && (
                 <Badge variant="destructive">Lockdown active</Badge>
@@ -596,7 +596,7 @@ function ActivityBreakdown({ summary }: { summary: AnalyticsSummary }) {
             >
               <dt className="text-muted-foreground">{label}</dt>
               <dd className="font-medium tabular-nums">
-                <Counter value={Number(total)} />
+                {count(Number(total))}
               </dd>
             </div>
           ))}
@@ -622,12 +622,7 @@ function ActivityBreakdown({ summary }: { summary: AnalyticsSummary }) {
   );
 }
 
-type RankingItem = {
-  id: string;
-  label: string;
-  value: React.ReactNode;
-  href?: string;
-};
+type RankingItem = { id: string; label: string; value: string; href?: string };
 
 function ActivityRankings({
   guildId,
@@ -647,7 +642,7 @@ function ActivityRankings({
           id: row.channelId,
           label: row.channelName ? `#${row.channelName}` : row.channelId,
           href: channelLink(row.channelId),
-          value: <Counter value={row.count} />,
+          value: count(row.count),
         }))}
       />
       <Ranking
@@ -657,12 +652,7 @@ function ActivityRankings({
           id: row.channelId,
           label: row.channelName ?? row.channelId,
           href: channelLink(row.channelId),
-          value: (
-            <Counter
-              value={row.seconds / 60}
-              format={{ maximumFractionDigits: 1 }}
-            />
-          ),
+          value: minutes(row.seconds / 60),
         }))}
       />
       <Ranking
@@ -671,7 +661,7 @@ function ActivityRankings({
         items={summary.topCommands.map((row) => ({
           id: row.command,
           label: `/${row.command}`,
-          value: <Counter value={row.count} />,
+          value: count(row.count),
         }))}
       />
       <Ranking
@@ -681,7 +671,7 @@ function ActivityRankings({
           id: row.userId,
           label: row.displayName ?? row.userId,
           href: `https://discord.com/users/${row.userId}`,
-          value: <Counter value={row.count} />,
+          value: count(row.count),
         }))}
       />
     </div>

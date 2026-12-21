@@ -1,6 +1,5 @@
 "use client";
 
-import Counter from "@/components/ui/counter";
 import { useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { FileText, Layers3, Plus, Sparkles, Trash2 } from "lucide-react";
@@ -49,11 +48,15 @@ export function useMessageBuilder({
   initialDraft = emptyDraft,
   endpoint = previewUrl,
   context,
+  importContext,
+  previewEnabled = true,
 }: {
   initialScript?: string | null;
   initialDraft?: MessageDraft;
   endpoint?: string;
   context?: Record<string, unknown>;
+  importContext?: Record<string, unknown>;
+  previewEnabled?: boolean;
 } = {}) {
   const [visualDraft, setVisualDraft] = useState(initialDraft);
   const [source, setSource] = useState(initialScript);
@@ -82,7 +85,7 @@ export function useMessageBuilder({
   const tooLong = script.length > maxScriptLength;
   const compilation = useScriptCompilation<ScriptMessage>(
     endpoint,
-    script,
+    previewEnabled ? script : "",
     attempt,
     context,
   );
@@ -92,9 +95,10 @@ export function useMessageBuilder({
   const standalone = endpoint === previewUrl;
   const needsImport = source !== null && hasScript && mode === "visual";
   const raw = useScriptCompilation<ScriptMessage>(
-    previewUrl,
+    importContext ? endpoint : previewUrl,
     needsImport && !standalone ? script : "",
     attempt,
+    importContext,
   );
   const importResult = standalone ? compilation : raw;
   const draft =
@@ -153,16 +157,18 @@ export function MessageBuilder({
   standalone = false,
   children,
   previewActions,
+  showScriptChecks = true,
 }: {
   builder: ReturnType<typeof useMessageBuilder>;
   channel?: string;
   description?: ReactNode;
   mentions?: Record<string, string>;
-  variables?: "welcome" | "invoke" | "birthday";
+  variables?: "welcome" | "invoke" | "birthday" | "music";
   disabled?: boolean;
   standalone?: boolean;
   children?: ReactNode;
   previewActions?: ReactNode;
+  showScriptChecks?: boolean;
 }) {
   const id = useId();
   const [view, setView] = useState<"edit" | "preview">("edit");
@@ -294,6 +300,7 @@ export function MessageBuilder({
                     draft={draft}
                     change={builder.setDraft}
                     disabled={disabled}
+                    music={variables === "music"}
                   />
                 ) : (
                   <p
@@ -329,8 +336,7 @@ export function MessageBuilder({
                       Scripting reference
                     </Link>
                     <span className="tabular-nums">
-                      <Counter value={builder.script.length} />/
-                      <Counter value={maxScriptLength} /> characters
+                      {builder.script.length}/{maxScriptLength} characters
                     </span>
                   </FieldDescription>
                 </Field>
@@ -374,19 +380,20 @@ export function MessageBuilder({
           </section>
           {previewActions}
         </div>
-        {(builder.error || builder.checking || builder.canRetry) && (
+        {(builder.error ||
+          (showScriptChecks && (builder.checking || builder.canRetry))) && (
           <div className="flex flex-wrap items-center gap-2 text-sm xl:col-span-2">
             {builder.error && (
               <p role="alert" className="wrap-anywhere text-danger">
                 {builder.error}
               </p>
             )}
-            {builder.checking && (
+            {showScriptChecks && builder.checking && (
               <p role="status" className="text-muted-foreground">
                 Checking script…
               </p>
             )}
-            {builder.canRetry && (
+            {showScriptChecks && builder.canRetry && (
               <Button
                 type="button"
                 size="sm"
@@ -408,11 +415,13 @@ function VisualFields({
   draft,
   change,
   disabled,
+  music,
 }: {
   id: string;
   draft: MessageDraft;
   change: (next: MessageDraft) => void;
   disabled: boolean;
+  music: boolean;
 }) {
   function update<K extends keyof MessageDraft>(
     key: K,
@@ -617,6 +626,7 @@ function VisualFields({
         <Cv2Editor
           containers={draft.cv2Containers}
           onChange={(next) => update("cv2Containers", next)}
+          thumbnailPlaceholder={music ? "{artwork} or https://…" : undefined}
         />
       )}
     </div>

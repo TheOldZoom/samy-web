@@ -25,32 +25,13 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Status" };
 
 function duration(seconds: number) {
-  if (seconds < 60)
-    return (
-      <>
-        <Counter value={Math.floor(seconds)} />s
-      </>
-    );
+  if (seconds < 60) return `${Math.floor(seconds)}s`;
   const minutes = Math.floor(seconds / 60);
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
-  if (days)
-    return (
-      <>
-        <Counter value={days} />d <Counter value={hours % 24} />h
-      </>
-    );
-  if (hours)
-    return (
-      <>
-        <Counter value={hours} />h <Counter value={minutes % 60} />m
-      </>
-    );
-  return (
-    <>
-      <Counter value={minutes} />m
-    </>
-  );
+  if (days) return `${days}d ${hours % 24}h`;
+  if (hours) return `${hours}h ${minutes % 60}m`;
+  return `${minutes}m`;
 }
 
 export default function StatusPage() {
@@ -141,8 +122,7 @@ async function LiveStatus() {
                 API {current.apiAvailable ? "available" : "unavailable"}
               </span>
               <span className="sm:ml-auto">
-                <Counter value={current.activeShards} /> of{" "}
-                <Counter value={current.shardCount} /> shards online
+                {current.activeShards} of {current.shardCount} shards online
               </span>
             </div>
           </CardContent>
@@ -202,32 +182,20 @@ async function LiveStatus() {
                 <CardContent className="px-4">
                   <Table aria-label={`Shard ${shard.id} metrics`}>
                     <TableBody>
-                      {(
+                      {[
                         [
-                          [
-                            "Latency",
-                            shard.gatewayLatencyMs == null ? (
-                              "—"
-                            ) : (
-                              <>
-                                <Counter value={shard.gatewayLatencyMs} /> ms
-                              </>
-                            ),
-                          ],
-                          [
-                            "Servers",
-                            <Counter key="servers" value={shard.serverCount} />,
-                          ],
-                          [
-                            "Members across servers",
-                            <Counter
-                              key="members"
-                              value={shard.aggregateMemberCount}
-                            />,
-                          ],
-                          ["Uptime", duration(shard.uptimeSeconds)],
-                        ] as const
-                      ).map(([label, value]) => (
+                          "Latency",
+                          shard.gatewayLatencyMs == null
+                            ? "—"
+                            : `${shard.gatewayLatencyMs} ms`,
+                        ],
+                        ["Servers", shard.serverCount.toLocaleString("en")],
+                        [
+                          "Members across servers",
+                          shard.aggregateMemberCount.toLocaleString("en"),
+                        ],
+                        ["Uptime", duration(shard.uptimeSeconds)],
+                      ].map(([label, value]) => (
                         <TableRow
                           key={label}
                           className="border-border hover:bg-transparent"

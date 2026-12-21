@@ -115,7 +115,7 @@ function safe(value: string) {
   return value
     .replaceAll("$v", " ")
     .replace(
-      /\{(?:user|member|guild)(?:\.[a-z]+)*\}|\{(?:server|memberCount|date|time|reason|case(?:\.number)?|duration|action(?:\.label)?|moderator(?:\.(?:username|displayname))?|(?:birthday\.)?role(?:\.(?:id|name))?)\}|[{}]/g,
+      /\{(?:user|member|guild|track|artist|album|time|duration|listener|playback|scrobbles)(?:\.[a-z]+)*\}|\{(?:server|memberCount|date|artwork|provider|status|timestamp|plays|username|reason|case(?:\.number)?|action(?:\.label)?|moderator(?:\.(?:username|displayname))?|(?:birthday\.)?role(?:\.(?:id|name))?)\}|[{}]/g,
       (token) => (token === "{" ? "(" : token === "}" ? ")" : token),
     );
 }

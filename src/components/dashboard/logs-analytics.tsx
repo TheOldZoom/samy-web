@@ -1,6 +1,5 @@
 "use client";
 
-import Counter from "@/components/ui/counter";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -489,9 +488,8 @@ export function DashboardInvites({ guildId }: { guildId: string }) {
                 )}
               </span>
               <span>
-                <Counter value={row.stillInServer} /> still ·{" "}
-                <Counter value={row.totalJoins} /> total ·{" "}
-                <Counter value={row.left} /> left
+                {row.stillInServer} still · {row.totalJoins} total · {row.left}{" "}
+                left
               </span>
             </div>
           ))

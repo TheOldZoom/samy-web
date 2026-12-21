@@ -1,6 +1,5 @@
 "use client";
 
-import Counter from "@/components/ui/counter";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Command as CommandIcon,
@@ -335,13 +334,7 @@ export function CommandList({
                       {name === "All" ? "All commands" : name}
                     </span>
                     <span className="ml-auto hidden pr-1 text-xs font-normal text-muted-foreground tabular-nums md:inline">
-                      <Counter
-                        value={
-                          name === "All"
-                            ? directory.length
-                            : (counts.get(name) ?? 0)
-                        }
-                      />
+                      {name === "All" ? directory.length : counts.get(name)}
                     </span>
                   </ToggleGroupItem>
                 );
@@ -367,8 +360,7 @@ export function CommandList({
                     : category}
               </h2>
               <p role="status" className="text-sm text-muted-foreground">
-                <Counter value={visible.length} />{" "}
-                {visible.length === 1 ? "command" : "commands"}
+                {visible.length} {visible.length === 1 ? "command" : "commands"}
               </p>
             </div>
           </div>
@@ -395,11 +387,7 @@ export function CommandList({
                         {name}
                       </h3>
                       <span className="text-sm text-muted-foreground tabular-nums">
-                        <Counter
-                          value={
-                            search ? entries.length : (counts.get(name) ?? 0)
-                          }
-                        />
+                        {search ? entries.length : counts.get(name)}
                       </span>
                     </div>
                     <Accordion

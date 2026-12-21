@@ -99,7 +99,7 @@ async function HomeCommunities() {
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-semibold">{name}</p>
                     <p className="text-[13px] text-muted-foreground">
-                      <Counter value={memberCount} /> members
+                      {memberCount.toLocaleString("en")} members
                     </p>
                   </div>
                 </>
