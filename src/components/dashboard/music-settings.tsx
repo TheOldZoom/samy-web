@@ -27,6 +27,7 @@ const providers = {
   "custom-listenbrainz": "Self-hosted ListenBrainz",
   koito: "Koito",
   maloja: "Maloja",
+  statsfm: "stats.fm",
 } as const;
 type Provider = keyof typeof providers;
 
@@ -332,7 +333,7 @@ function MusicEditor({
                   <FieldLabel htmlFor="music-account">Username</FieldLabel>
                   <Input
                     id="music-account"
-                    required={lastFm || libreFm}
+                    required={lastFm || libreFm || provider === "statsfm"}
                     maxLength={100}
                     value={account}
                     onChange={(event) => setAccount(event.target.value)}
@@ -364,6 +365,8 @@ function MusicEditor({
                     </a>
                   ) : libreFm ? (
                     "Enter your Libre.fm username. Use an API key if your instance requires one."
+                  ) : provider === "statsfm" ? (
+                    "Enter your stats.fm username. No API key is needed for public profiles."
                   ) : instance ? (
                     "Enter a token if your instance requires one."
                   ) : (
